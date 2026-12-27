@@ -60,13 +60,13 @@ java -Dfile.encoding=UTF-8 -cp out\production\OreUIPatcher delta.xiaofan.oreuipa
 
 ```text
 OreUI Patcher - v1.0.0
-Should give you some examples (Y/N)? n
-Enter/drag Minecraft jar file or game version path (Q to quit): "C:\Games\.minecraft\versions\a1.1.2_01"
+Would you like to see some path examples? (Y/N): n
+Enter or drag a Minecraft JAR file or version folder path (Q to quit): "C:\Games\.minecraft\versions\a1.1.2_01"
 Target JAR: C:\Games\.minecraft\versions\a1.1.2_01\a1.1.2_01.jar
-Enter/drag resource folder to inject (Q to quit): "C:\Textures\alpha-new"
+Enter or drag the resource folder to inject (Q to quit): "C:\Textures\alpha-new"
 Resource folder: C:\Textures\alpha-new (60 files)
-Start patching? Backup (.bak) will be created (Y/N): y
-PCL configuration updated: VersionAdvanceAssetsV2:True
+Start patching? The original JAR is kept as a .bak backup (Y/N): y
+PCL configuration updated: VersionAdvanceAssetsV2:True.
 Done.
 ```
 

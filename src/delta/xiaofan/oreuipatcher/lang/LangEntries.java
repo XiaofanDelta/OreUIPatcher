@@ -40,41 +40,41 @@ final class LangEntries {
 						+ "  -debug-log, --debug-log           向 stderr 输出本地化的逐步调试日志\n\n"
 						+ "选项名开头可以带一个或两个横线；同时传入 --help 时优先显示帮助。");
 
-		put(LangTypes.EN, "prompt.path", "Enter/drag Minecraft jar file or game version path (Q to quit): ");
-		put(LangTypes.ZH_CN, "prompt.path", "请输入/拖入 Minecraft jar 文件或游戏版本路径 (Q 退出): ");
+		put(LangTypes.EN, "prompt.path", "Enter or drag a Minecraft JAR file or version folder path (Q to quit): ");
+		put(LangTypes.ZH_CN, "prompt.path", "请输入或拖入 Minecraft JAR 文件或版本文件夹路径（Q 退出）：");
 
-		put(LangTypes.EN, "prompt.example", "Should give you some examples (Y/N)? ");
-		put(LangTypes.ZH_CN, "prompt.example", "需要给你些例子吗 (是/否)? ");
+		put(LangTypes.EN, "prompt.example", "Would you like to see some path examples? (Y/N): ");
+		put(LangTypes.ZH_CN, "prompt.example", "需要查看一些路径示例吗？（是/否）：");
 
-		put(LangTypes.EN, "prompt.patch", "Enter/drag resource folder to inject (Q to quit): ");
-		put(LangTypes.ZH_CN, "prompt.patch", "请输入/拖入要注入的材质文件夹路径 (Q 退出): ");
+		put(LangTypes.EN, "prompt.patch", "Enter or drag the resource folder to inject (Q to quit): ");
+		put(LangTypes.ZH_CN, "prompt.patch", "请输入或拖入要注入的材质文件夹路径（Q 退出）：");
 
-		put(LangTypes.EN, "prompt.lang", "Please specify language (English/中文): ");
-		put(LangTypes.ZH_CN, "prompt.lang", "请手动指定语言 (English/中文): ");
+		put(LangTypes.EN, "prompt.lang", "Please select a language (English/中文): ");
+		put(LangTypes.ZH_CN, "prompt.lang", "请选择界面语言（English/中文）：");
 
-		put(LangTypes.EN, "prompt.confirm", "Start patching? Backup (.bak) will be created (Y/N): ");
-		put(LangTypes.ZH_CN, "prompt.confirm", "确认开始打补丁? 会自动生成 .bak 备份 (是/否): ");
+		put(LangTypes.EN, "prompt.confirm", "Start patching? The original JAR is kept as a .bak backup (Y/N): ");
+		put(LangTypes.ZH_CN, "prompt.confirm", "确认开始打补丁吗？原 JAR 会保留 .bak 备份（是/否）：");
 
 		put(LangTypes.EN, "msg.cancel", "Cancelled.");
-		put(LangTypes.ZH_CN, "msg.cancel", "已取消.");
+		put(LangTypes.ZH_CN, "msg.cancel", "已取消。");
 
 		put(LangTypes.EN, "msg.done", "Done.");
-		put(LangTypes.ZH_CN, "msg.done", "完成.");
+		put(LangTypes.ZH_CN, "msg.done", "完成。");
 
-		put(LangTypes.EN, "msg.pcl_updated", "PCL configuration updated: VersionAdvanceAssetsV2:True");
-		put(LangTypes.ZH_CN, "msg.pcl_updated", "已更新 PCL 配置: VersionAdvanceAssetsV2:True");
+		put(LangTypes.EN, "msg.pcl_updated", "PCL configuration updated: VersionAdvanceAssetsV2:True.");
+		put(LangTypes.ZH_CN, "msg.pcl_updated", "已更新 PCL 配置：VersionAdvanceAssetsV2:True。");
 
-		put(LangTypes.EN, "msg.pcl_unchanged", "PCL configuration already contains VersionAdvanceAssetsV2:True");
-		put(LangTypes.ZH_CN, "msg.pcl_unchanged", "PCL 配置已包含 VersionAdvanceAssetsV2:True，无需修改");
+		put(LangTypes.EN, "msg.pcl_unchanged", "PCL configuration is already correct and contains VersionAdvanceAssetsV2:True.");
+		put(LangTypes.ZH_CN, "msg.pcl_unchanged", "PCL 配置已正确，已包含 VersionAdvanceAssetsV2:True，无需修改。");
 
 		put(LangTypes.EN, "msg.target", "Target JAR: %s");
-		put(LangTypes.ZH_CN, "msg.target", "目标 JAR: %s");
+		put(LangTypes.ZH_CN, "msg.target", "目标 JAR：%s");
 
 		put(LangTypes.EN, "msg.patch_source", "Resource folder: %s (%d files)");
-		put(LangTypes.ZH_CN, "msg.patch_source", "材质文件夹: %s (共 %d 个文件)");
+		put(LangTypes.ZH_CN, "msg.patch_source", "材质文件夹：%s（共 %d 个文件）");
 
-		put(LangTypes.EN, "error.invalid_input", "You can only input 1/Y/Yes/T/True or 0/N/No/F/False");
-		put(LangTypes.ZH_CN, "error.invalid_input", "你只可以输入 1/Y/Yes/T/True/是/对 或 0/N/No/F/False/否/错");
+		put(LangTypes.EN, "error.invalid_input", "Please enter 1/Y/Yes/T/True or 0/N/No/F/False.");
+		put(LangTypes.ZH_CN, "error.invalid_input", "只能输入 1/Y/Yes/T/True/是/对 或 0/N/No/F/False/否/错。");
 
 		put(LangTypes.EN, "error.invalid_lang",
 				"Unsupported language: %s (valid values: en, en_us, en-us, English, zh, zh_cn, zh-cn, cn, Chinese, 中, 中文, 简体中文, 汉语)");
@@ -84,11 +84,11 @@ final class LangEntries {
 		put(LangTypes.ZH_CN, "error.unknown_arguments", "未知参数: %s");
 
 		put(LangTypes.EN, "example.path",
-				"Example: if version folder is D:/.minecraft/versions/alpha1.1.2_01,\n"
-						+ "you can input D:/.minecraft/versions/alpha1.1.2_01 or D:/.minecraft/versions/alpha1.1.2_01/alpha1.1.2_01.jar");
+				"Example: if the version folder is D:/.minecraft/versions/a1.1.2_01,\n"
+						+ "enter D:/.minecraft/versions/a1.1.2_01 or D:/.minecraft/versions/a1.1.2_01/a1.1.2_01.jar");
 		put(LangTypes.ZH_CN, "example.path",
-				"例: 游戏版本文件夹为 D:/.minecraft/versions/alpha1.1.2_01,\n"
-						+ "则可以输入 D:/.minecraft/versions/alpha1.1.2_01 或 D:/.minecraft/versions/alpha1.1.2_01/alpha1.1.2_01.jar");
+				"示例：如果版本文件夹是 D:/.minecraft/versions/a1.1.2_01，\n"
+						+ "可以输入 D:/.minecraft/versions/a1.1.2_01 或 D:/.minecraft/versions/a1.1.2_01/a1.1.2_01.jar");
 
 		put(LangTypes.EN, "error.path", "Invalid path: %s");
 		put(LangTypes.ZH_CN, "error.path", "路径不正确: %s");
