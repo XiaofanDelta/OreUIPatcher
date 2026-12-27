@@ -29,14 +29,6 @@ public final class Interactive {
 
 		System.out.println(OreUIPatcher.versionInformation);
 
-		AlphaCheckResult target = askTarget(reader);
-		if (target == null) {
-			System.out.println(LangManager.get("msg.cancel"));
-			return;
-		}
-
-		System.out.println(LangManager.format("msg.target", target.getJarPath().toString()));
-
 		Boolean showExample = askYesOrNo(reader, "prompt.example");
 		if (showExample == null) {
 			System.out.println(LangManager.get("msg.cancel"));
@@ -45,6 +37,14 @@ public final class Interactive {
 		if (showExample) {
 			System.out.println(LangManager.get("example.path"));
 		}
+
+		AlphaCheckResult target = askTarget(reader);
+		if (target == null) {
+			System.out.println(LangManager.get("msg.cancel"));
+			return;
+		}
+
+		System.out.println(LangManager.format("msg.target", target.getJarPath().toString()));
 
 		PatchSource source = askPatchSource(reader);
 		if (source == null) {
@@ -60,13 +60,23 @@ public final class Interactive {
 			return;
 		}
 
+		boolean modified;
 		try {
-			JarPatcher.patch(target.getJarPath(), source.getEntries());
+			modified = JarPatcher.patch(target.getJarPath(), source.getEntries());
+		} catch (IOException | IllegalArgumentException e) {
+			System.out.println(LangManager.format("error.patch_failed", errorMessage(e)));
+			return;
+		}
+		if (!modified) {
+			System.out.println(LangManager.get("error.nothing_to_patch"));
+			return;
+		}
+
+		try {
 			PclSetupPatcher.patch(target.getVersionPath());
 		} catch (IOException | IllegalArgumentException e) {
-			String message = e.getMessage();
-			System.out.println(LangManager.format("error.patch_failed",
-					message == null ? e.getClass().getSimpleName() : message));
+			System.out.println(LangManager.format("error.pcl_failed_after_jar",
+					JarPatcher.getBackupPath(target.getJarPath()).toString(), errorMessage(e)));
 			return;
 		}
 
@@ -127,7 +137,7 @@ public final class Interactive {
 		try {
 			return AlphaChecker.check(path);
 		} catch (IOException e) {
-			System.out.println(LangManager.format("error.invalid_version", path.toString()));
+			System.out.println(LangManager.format("error.invalid_version_reason", path.toString(), errorMessage(e)));
 			return null;
 		}
 	}
@@ -250,7 +260,19 @@ public final class Interactive {
 		try {
 			return reader.readLine();
 		} catch (IOException e) {
+			System.out.println();
+			System.out.println(LangManager.format("error.input_read", errorMessage(e)));
 			return null;
 		}
+	}
+
+	/**
+	 * 取得异常的可读信息, 信息为 null 时退回异常类名
+	 * @param e 异常
+	 * @return 可读错误信息
+	 */
+	private static String errorMessage(Exception e) {
+		String message = e.getMessage();
+		return message == null ? e.getClass().getSimpleName() : message;
 	}
 }

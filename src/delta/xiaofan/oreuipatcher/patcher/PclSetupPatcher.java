@@ -1,9 +1,17 @@
 package delta.xiaofan.oreuipatcher.patcher;
 
 import java.io.IOException;
+import java.nio.ByteBuffer;
+import java.nio.channels.FileChannel;
+import java.nio.charset.CharacterCodingException;
+import java.nio.charset.CharsetDecoder;
+import java.nio.charset.CodingErrorAction;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
+import java.nio.file.StandardOpenOption;
 
 import delta.xiaofan.oreuipatcher.utils.check.AlphaChecker;
 
@@ -34,7 +42,8 @@ public final class PclSetupPatcher {
 
 		if (!Files.exists(setupFile)) {
 			Files.createDirectories(pclDir);
-			Files.write(setupFile, (ADVANCE_ASSETS_LINE + DEFAULT_NEWLINE).getBytes(StandardCharsets.UTF_8));
+			writeAtomically(setupFile,
+					(ADVANCE_ASSETS_LINE + DEFAULT_NEWLINE).getBytes(StandardCharsets.UTF_8));
 			return true;
 		}
 		if (!Files.isRegularFile(setupFile)) {
@@ -44,7 +53,7 @@ public final class PclSetupPatcher {
 		byte[] bytes = Files.readAllBytes(setupFile);
 		boolean hasBom = hasUtf8Bom(bytes);
 		int offset = hasBom ? 3 : 0;
-		String text = new String(bytes, offset, bytes.length - offset, StandardCharsets.UTF_8);
+		String text = decodeUtf8Strictly(bytes, offset, setupFile);
 
 		StringBuilder updated = new StringBuilder(text.length() + 32);
 		boolean found = false;
@@ -111,8 +120,60 @@ public final class PclSetupPatcher {
 			System.arraycopy(content, 0, withBom, 3, content.length);
 			content = withBom;
 		}
-		Files.write(setupFile, content);
+		writeAtomically(setupFile, content);
 		return true;
+	}
+
+	/**
+	 * 严格按 UTF-8 解码已有 Setup.ini 内容并拒绝 NUL 字符
+	 * @param bytes 文件原始字节
+	 * @param offset 解码起始偏移, 用于跳过 UTF-8 BOM
+	 * @param setupFile Setup.ini 路径, 用于错误信息
+	 * @return 解码后的文本
+	 * @throws IOException 字节不是合法 UTF-8 或包含 NUL 字符时抛出
+	 */
+	private static String decodeUtf8Strictly(byte[] bytes, int offset, Path setupFile) throws IOException {
+		CharsetDecoder decoder = StandardCharsets.UTF_8.newDecoder()
+				.onMalformedInput(CodingErrorAction.REPORT)
+				.onUnmappableCharacter(CodingErrorAction.REPORT);
+		String text;
+		try {
+			text = decoder.decode(ByteBuffer.wrap(bytes, offset, bytes.length - offset)).toString();
+		} catch (CharacterCodingException e) {
+			throw new IOException("Setup.ini is not valid UTF-8: " + setupFile, e);
+		}
+		if (text.indexOf('\0') >= 0) {
+			throw new IOException("Setup.ini contains NUL characters and is not supported UTF-8 text: " + setupFile);
+		}
+		return text;
+	}
+
+	/**
+	 * 在目标同目录写入临时文件, 刷盘后原子替换目标, 避免原地截断损坏配置
+	 * @param target 目标文件
+	 * @param content 新内容
+	 * @throws IOException 写入或替换失败时抛出
+	 */
+	private static void writeAtomically(Path target, byte[] content) throws IOException {
+		Path tempFile = Files.createTempFile(target.getParent(), target.getFileName().toString() + ".", ".tmp");
+		try {
+			Files.write(tempFile, content, StandardOpenOption.TRUNCATE_EXISTING, StandardOpenOption.WRITE);
+			try (FileChannel channel = FileChannel.open(tempFile, StandardOpenOption.WRITE)) {
+				channel.force(true);
+			}
+			try {
+				Files.move(tempFile, target,
+						StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
+			} catch (AtomicMoveNotSupportedException e) {
+				Files.move(tempFile, target, StandardCopyOption.REPLACE_EXISTING);
+			}
+		} finally {
+			try {
+				Files.deleteIfExists(tempFile);
+			} catch (IOException ignored) {
+				// 清理临时文件失败不覆盖原始异常
+			}
+		}
 	}
 
 	/**

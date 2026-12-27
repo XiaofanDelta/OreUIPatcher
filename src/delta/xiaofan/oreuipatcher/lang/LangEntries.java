@@ -57,6 +57,9 @@ final class LangEntries {
 		put(LangTypes.EN, "error.invalid_version", "Invalid version: %s");
 		put(LangTypes.ZH_CN, "error.invalid_version", "版本不正确: %s");
 
+		put(LangTypes.EN, "error.invalid_version_reason", "Invalid version: %s (%s)");
+		put(LangTypes.ZH_CN, "error.invalid_version_reason", "版本不正确: %s (%s)");
+
 		put(LangTypes.EN, "error.patch_dir", "Not a folder: %s");
 		put(LangTypes.ZH_CN, "error.patch_dir", "不是文件夹: %s");
 
@@ -68,6 +71,17 @@ final class LangEntries {
 
 		put(LangTypes.EN, "error.patch_failed", "Patching failed: %s");
 		put(LangTypes.ZH_CN, "error.patch_failed", "打补丁失败: %s");
+
+		put(LangTypes.EN, "error.pcl_failed_after_jar",
+				"JAR patched successfully (backup: %s), but updating PCL/Setup.ini failed: %s");
+		put(LangTypes.ZH_CN, "error.pcl_failed_after_jar",
+				"JAR 已成功打补丁 (备份: %s)，但更新 PCL/Setup.ini 失败: %s");
+
+		put(LangTypes.EN, "error.nothing_to_patch", "No injectable entries found. Nothing has been modified.");
+		put(LangTypes.ZH_CN, "error.nothing_to_patch", "没有可注入的补丁条目，未修改任何文件。");
+
+		put(LangTypes.EN, "error.input_read", "Failed to read input: %s");
+		put(LangTypes.ZH_CN, "error.input_read", "读取输入失败: %s");
 	}
 
 	private LangEntries() {
