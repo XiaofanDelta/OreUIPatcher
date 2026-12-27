@@ -21,7 +21,7 @@ final class LangEntries {
 		put(LangTypes.ZH_CN, "prompt.lang", "请手动指定语言 (English/中文): ");
 
 		put(LangTypes.EN, "prompt.confirm", "Start patching? Backup (.bak) will be created (Y/N): ");
-		put(LangTypes.ZH_CN, "prompt.confirm", "确认开始打补丁? 会自动生成 .bak 备份 (Y/N): ");
+		put(LangTypes.ZH_CN, "prompt.confirm", "确认开始打补丁? 会自动生成 .bak 备份 (是/否): ");
 
 		put(LangTypes.EN, "msg.cancel", "Cancelled.");
 		put(LangTypes.ZH_CN, "msg.cancel", "已取消.");

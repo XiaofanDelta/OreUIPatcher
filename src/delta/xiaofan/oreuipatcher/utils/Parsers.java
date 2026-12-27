@@ -1,5 +1,8 @@
 package delta.xiaofan.oreuipatcher.utils;
 
+import java.util.ArrayList;
+import java.util.List;
+
 public final class Parsers {
 	/**
 	 * 接受 1/Y/Yes/T/True/是/对 (-> true)
@@ -49,6 +52,35 @@ public final class Parsers {
 		return null;
 	}
 
+	public static List<String> parseArgs(String[] args) {
+		if (args == null) {
+			return new ArrayList<>();
+		}
+
+		List<String> out = new ArrayList<>();
+
+		for (String arg: args) {
+			if (arg == null) {
+				continue;
+			}
+
+			String in = arg.trim();
+
+			if (equalIgnoreHeadSymbols(in, "version", "ver", "v")) {
+				if (!out.contains("VERSION")) {
+					out.add("VERSION");
+				}
+			}
+			if (equalIgnoreHeadSymbols(in, "no-auto-lang", "default-lang", "skip-lang")) {
+				if (!out.contains("SKIP_LANG")) {
+					out.add("SKIP_LANG");
+				}
+			}
+		}
+
+		return out;
+	}
+
 	private Parsers() {
 	}
 
@@ -57,12 +89,28 @@ public final class Parsers {
 			return false;
 		}
 
-		for (String match : matches) {
+		for (String match: matches) {
 			if (input.equalsIgnoreCase(match)) {
 				return true;
 			}
 		}
 
 		return false;
+	}
+
+	private static boolean equalIgnoreHeadSymbols(String input, String ...matches) {
+		if (input == null || matches == null) {
+			return false;
+		}
+
+		String in = input.trim();
+
+		if (in.startsWith("--")) {
+			in = in.substring(2);
+		} else if (in.startsWith("-")) {
+			in = in.substring(1);
+		}
+
+		return equal(in, matches);
 	}
 }
