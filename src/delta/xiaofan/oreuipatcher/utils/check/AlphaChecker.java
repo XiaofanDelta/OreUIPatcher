@@ -1,0 +1,59 @@
+package delta.xiaofan.oreuipatcher.utils.check;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+
+/**
+ * Minecraft Alpha 路径检查主入口, 接受 JAR 文件或版本目录并返回检查结果
+ */
+public final class AlphaChecker {
+	private AlphaChecker() {
+	}
+
+	/**
+	 * 检查输入的路径并返回包含 JAR 路径与版本目录路径的检查结果
+	 * <p>
+	 * 输入为 JAR 文件时先校验 JAR, 再校验其上级目录; 输入为目录时校验该目录 (同时校验其中的 JAR)
+	 * @param input 待检查的 JAR 文件或版本目录
+	 * @return 包含规范化绝对 JAR 路径与版本目录路径的检查结果
+	 * @throws IOException 路径不存在、JAR 不是合法的 Minecraft Alpha JAR 或目录不是合法的 Minecraft Alpha 版本目录时抛出
+	 */
+	public static AlphaCheckResult check(Path input) throws IOException {
+		if (input == null) {
+			throw new IllegalArgumentException("input must not be null");
+		}
+
+		Path path = input.toAbsolutePath().normalize();
+		if (!Files.exists(path)) {
+			throw new IOException("Input path not found: " + path);
+		}
+
+		if (Files.isRegularFile(path)) {
+			if (!AlphaJarChecker.isValid(path)) {
+				throw new IOException("Not a valid Minecraft Alpha JAR: " + path);
+			}
+
+			Path parent = path.getParent();
+			if (parent == null || !AlphaVersionChecker.isValid(parent)) {
+				throw new IOException("JAR parent is not a valid Minecraft Alpha version directory: " + parent);
+			}
+			return new AlphaCheckResult(path, parent);
+		}
+
+		if (Files.isDirectory(path)) {
+			if (!AlphaVersionChecker.isValid(path)) {
+				throw new IOException("Not a valid Minecraft Alpha version directory: " + path);
+			}
+
+			Path dirName = path.getFileName();
+			Path jar = dirName == null ? null : AlphaVersionChecker.findJar(path, dirName.toString());
+			if (jar == null) {
+				throw new IOException("Cannot find the Alpha JAR in version directory: " + path);
+			}
+			return new AlphaCheckResult(jar.toAbsolutePath().normalize(), path);
+		}
+
+		throw new IOException("Input is neither a JAR file nor a version directory: " + path);
+	}
+}

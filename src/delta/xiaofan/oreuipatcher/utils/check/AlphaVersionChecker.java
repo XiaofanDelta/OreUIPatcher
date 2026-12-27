@@ -91,7 +91,7 @@ public final class AlphaVersionChecker {
 	 * @return 找到的 JAR 路径, 无法唯一确定时返回 null
 	 * @throws IOException 遍历目录失败时抛出
 	 */
-	private static Path findJar(Path versionDir, String versionName) throws IOException {
+	static Path findJar(Path versionDir, String versionName) throws IOException {
 		Path namedJar = versionDir.resolve(versionName + ".jar");
 		if (Files.isRegularFile(namedJar)) {
 			return namedJar;

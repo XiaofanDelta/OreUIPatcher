@@ -5,7 +5,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
-import delta.xiaofan.oreuipatcher.utils.check.AlphaVersionChecker;
+import delta.xiaofan.oreuipatcher.utils.check.AlphaChecker;
 
 /**
  * PCL 版本配置修补器, 确保版本目录的 PCL/Setup.ini 启用 VersionAdvanceAssetsV2
@@ -22,20 +22,12 @@ public final class PclSetupPatcher {
 
 	/**
 	 * 在合法的 Minecraft Alpha 版本目录下创建或更新 PCL/Setup.ini, 确保存在 VersionAdvanceAssetsV2:True 并保留其它配置行
-	 * @param versionDir 目标版本目录
+	 * @param target 目标 JAR 文件或 Minecraft Alpha 版本目录
 	 * @return 创建或修改了 Setup.ini 时返回 true, 无需修改时返回 false
-	 * @throws IOException 版本目录不存在、不是合法的 Minecraft Alpha 版本或读写 Setup.ini 失败时抛出
+	 * @throws IOException 目标不是合法的 Minecraft Alpha JAR 或版本目录或读写 Setup.ini 失败时抛出
 	 */
-	public static boolean patch(Path versionDir) throws IOException {
-		if (versionDir == null) {
-			throw new IllegalArgumentException("versionDir must not be null");
-		}
-		if (!Files.isDirectory(versionDir)) {
-			throw new IOException("Version directory not found: " + versionDir);
-		}
-		if (!AlphaVersionChecker.isValid(versionDir)) {
-			throw new IOException("Not a valid Minecraft Alpha version directory: " + versionDir);
-		}
+	public static boolean patch(Path target) throws IOException {
+		Path versionDir = AlphaChecker.check(target).getVersionPath();
 
 		Path pclDir = versionDir.resolve(PCL_DIR_NAME);
 		Path setupFile = pclDir.resolve(SETUP_FILE_NAME);
