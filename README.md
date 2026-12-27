@@ -1,0 +1,223 @@
+# OreUIPatcher
+
+OreUIPatcher 是一个面向旧版 Minecraft **Alpha** 的命令行补丁工具：它会校验目标版本，从你指定的外部文件夹加载材质/OreUI 资源，替换或追加到版本 JAR 中，并为使用 PCL 启动器的版本写入兼容配置。
+
+- 纯 Java、零第三方依赖
+- 交互式无参数向导，支持直接把文件夹或 JAR 拖进终端
+- 首次修改前自动备份，成功后仍会复验产物
+- 中文 / English 界面自动切换
+
+> 当前版本：`v1.0.0`。暂未提供直接下载的成品 JAR，需要从源码运行，见[从源码运行](#从源码运行)。
+
+## 功能概览
+
+- 校验输入是否为合法的 Minecraft Alpha JAR 或版本目录。
+- 从外部材质文件夹递归加载允许的资源文件。
+- 用补丁资源替换 JAR 中已有条目，或把新条目追加到 JAR 末尾。
+- 移除 JAR 中的旧签名文件（`.SF`、`.RSA`、`.DSA`），避免修改资源后仍被当作已签名 JAR。
+- 首次修改前生成 `<jar 文件名>.bak`，已存在的有效备份不会被覆盖。
+- 自动创建或更新版本目录下的 `PCL/Setup.ini`，确保 `VersionAdvanceAssetsV2:True`，其它配置行原样保留。
+- 并发运行时会按目标 JAR 加锁，避免两个补丁进程互相覆盖结果。
+
+## 环境要求
+
+- **JDK 8**（使用 JDK 8 编译和运行；更高版本未作为目标环境）
+- 当前主要在 **Windows** 上开发和测试
+- 目标版本需要具备完整的 Minecraft Alpha 版本目录结构
+
+## 从源码运行
+
+项目根目录已配置 IntelliJ IDEA 模块，可以直接打开并用 JDK 8 运行主类：
+
+```text
+delta.xiaofan.oreuipatcher.OreUIPatcher
+```
+
+也可以在项目根目录用 PowerShell 编译并启动：
+
+```powershell
+# 请确保 javac/java 来自 JDK 8
+New-Item -ItemType Directory -Force out\production\OreUIPatcher | Out-Null
+$sources = (Get-ChildItem -Recurse -File src -Filter *.java).FullName
+javac -encoding UTF-8 -d out\production\OreUIPatcher $sources
+java -Dfile.encoding=UTF-8 -cp out\production\OreUIPatcher delta.xiaofan.oreuipatcher.OreUIPatcher
+```
+
+如果中文显示乱码，请确认终端使用 UTF-8（例如先执行 `chcp 65001`），或继续使用英文界面。
+
+## 使用方法
+
+不带参数启动会进入交互式向导：
+
+1. 询问是否需要查看路径示例（`Y/N`）。
+2. 输入或拖入 **Minecraft 版本 JAR** 或 **版本文件夹**。拖入路径外层带引号也可以识别；输入 `Q` 退出。
+3. 程序校验目标，并显示最终要修改的 JAR 路径。
+4. 输入或拖入存放补丁资源的外部文件夹（例如从已修改版本中提取的 `new` 资源目录）。输入 `Q` 退出。
+5. 程序显示材质文件夹路径以及实际加载到的文件数量。
+6. 确认开始打补丁（`Y/N`）。确认前不会修改任何文件。
+
+示例（路径仅为示意）：
+
+```text
+OreUI Patcher - v1.0.0
+Should give you some examples (Y/N)? n
+Enter/drag Minecraft jar file or game version path (Q to quit): "C:\Games\.minecraft\versions\a1.1.2_01"
+Target JAR: C:\Games\.minecraft\versions\a1.1.2_01\a1.1.2_01.jar
+Enter/drag resource folder to inject (Q to quit): "C:\Textures\alpha-new"
+Resource folder: C:\Textures\alpha-new (60 files)
+Start patching? Backup (.bak) will be created (Y/N): y
+Done.
+```
+
+成功后磁盘上会发生：
+
+- 目标 JAR 被修补后的 JAR 替换（优先原子替换）。
+- 首次实际修改前生成同目录 `<jar 文件名>.bak`，内容为修改前的原 JAR。
+- 版本目录下创建或更新 `PCL/Setup.ini`。
+- 不产生其它持久文件；临时文件会清理。
+
+### 命令行参数
+
+| 参数 | 作用 |
+| :------------------------------------------------| :-------------------------------------|
+| `--version`、`--ver`、`-v` | 输出版本信息并退出（标题跟随当前语言） |
+| `--skip-lang`、`--no-auto-lang`、`--default-lang` | 跳过系统语言检测，保持默认英文界面 |
+
+目前没有 `--help` 等其它参数；未识别参数会被忽略。
+
+### 界面语言
+
+默认根据系统显示语言选择：语言代码为 `zh` 时使用简体中文，否则使用英文。代码主动抛出的校验、补丁、配置写入等错误消息也跟随界面语言；底层 JDK/操作系统直接产生的异常仍保留其原始消息。
+
+## 输入要求
+
+### 目标：Minecraft Alpha 版本
+
+输入可以是 JAR 文件，也可以是版本目录，但必须满足：
+
+- 输入为 JAR 时：
+  - 文件扩展名为 `.jar`（忽略大小写）；
+  - 是完整可读的 Alpha JAR；
+  - 它的**上级目录**本身是合法的 Alpha 版本目录。
+- 输入为目录时：
+  - 目录名即版本名，例如 `a1.1.2_01`；
+  - 目录内存在 `<版本名>.json`，必须是合法 UTF-8 JSON，根为对象，`type` 为 `"old_alpha"`、`id` 与目录名一致；
+  - 目录内有 `<版本名>.jar`，否则必须有且仅有一个 `.jar`。
+
+Alpha JAR 的判定包括：
+
+- 能作为 ZIP/JAR 完整打开，所有条目的大小与 CRC32 校验通过；
+- `net/minecraft/client/Minecraft.class` 存在，其 Java 类常量池中包含形如 `Minecraft Alpha v1.1.2_01` 的版本标题常量。
+
+普通文件夹、现代版/Beta 版本、独立放在普通目录里的 JAR、JSON 不合法或 JAR 损坏都会被拒绝，不会修改任何文件。
+
+### 补丁资源文件夹
+
+资源文件夹中的相对路径就是写入 JAR 的条目路径，例如：
+
+```text
+<资源文件夹>\
+├─ terrain.png
+├─ gui\container.png
+├─ gui\crafting.png
+├─ title\mojang.png
+└─ title\splashes.txt
+```
+
+对应的 JAR 条目为 `terrain.png`、`gui/container.png`、`title/splashes.txt` 等。已有条目会原位替换，不存在的条目会追加到 JAR 末尾。
+
+为避免误选目录或注入无关文件，只会加载以下扩展名的资源（忽略大小写）：
+
+- 图片：`png`、`jpg`、`jpeg`、`gif`、`bmp`、`tga`、`webp`
+- 文本/配置：`txt`、`json`、`mcmeta`、`lang`、`properties`
+- 字体：`fnt`、`ttf`、`otf`、`woff`、`woff2`
+- 音频：`ogg`、`wav`
+
+以下内容会被忽略：
+
+- 隐藏文件或隐藏目录中的文件（以 `.` 开头）
+- `Thumbs.db`、`desktop.ini`
+- 备份/临时文件，如 `*.bak`、`*.tmp`、`*~`、`~$*`
+- 资源文件夹**顶层**的 `*.txt`、`*.json`、`*.mcmeta`（视为启动器/版本元数据；子文件夹里的同名类型仍会加载）
+- 符号链接
+- 其它扩展名的文件
+
+资源限制：单个文件最大 **16 MB**，全部加载内容总大小最大 **64 MB**。超过限制、读取失败或没有可加载文件时会提示错误并重新询问文件夹。
+
+> 目前只支持外部资源文件夹，暂未内置材质或内嵌 `resources/patch/`。
+
+## 执行细节与安全机制
+
+### 目标与备份
+
+- 补丁表为空，或只包含会被忽略的签名条目时，视为没有可注入内容：不修改 JAR、不生成备份、不更新 PCL，并给出提示。
+- 不允许修改 `net/minecraft/client/Minecraft.class` 和 `META-INF/MANIFEST.MF`；JAR 内路径不能是绝对路径、包含 `..`、盘符、空路径段等。
+- 补丁 JAR 先写入同目录临时 `.tmp` 文件，关闭输出流、刷盘并通过完整 Alpha 校验后才会提交。
+- 首次提交前把原 JAR 复制成同目录 `<jar 文件名>.bak`：备份本身也会刷盘并通过完整 Alpha 校验，再原子改名，避免留下半截备份。
+- 如果 `.bak` 已经存在，工具会校验它仍是完整可读的 Alpha JAR；校验失败会停止并报错，不会覆盖它。`*.bak` 表示的是本工具**第一次**修改该 JAR 之前的状态。
+- 替换目标 JAR 时优先使用原子移动。文件系统不支持原子移动时会先保留当前 JAR 的回滚副本，普通替换失败时尝试恢复原内容；恢复也失败时异常信息会给出备份路径。
+- 同一 JAR 的修补会使用系统临时目录 `oreuipatcher-locks` 下的锁文件串行化，避免并发运行互相覆盖。锁文件不在版本目录内。
+
+### 签名与产物校验
+
+- 移除所有 `META-INF` 下的 `.SF`、`.RSA`、`.DSA` 签名文件（忽略大小写）。
+- 保留 `META-INF/MANIFEST.MF`。
+- 修补后的临时 JAR 会再次检查：仍能完整读取所有条目、CRC 正确，且客户端主类仍包含 Alpha 版本标题。
+
+### PCL 配置
+
+- 只对通过校验的合法 Alpha 版本目录操作，创建或更新该目录下的 `PCL/Setup.ini`。
+- 文件不存在时创建，内容为 `VersionAdvanceAssetsV2:True` 加 CRLF 换行。
+- 文件已存在时只把 `VersionAdvanceAssetsV2` 配置行改为 `VersionAdvanceAssetsV2:True`，保留其它配置行、原有换行风格和 UTF-8 BOM。
+- 严格按 UTF-8 读取；遇到非法 UTF-8 字节或 NUL 字符会拒绝修改，避免把 GBK/UTF-16 等编码的旧配置静默转码损坏。
+- 新内容先写同目录临时文件、刷盘，再原子替换 `Setup.ini`。
+- 已经是规范的 `VersionAdvanceAssetsV2:True` 时不会重写文件。
+- `VersionAdvanceAssetsV2:True` 用于减少 PCL 对修改后版本的自动补全/校验干扰。即使不使用 PCL，该配置文件也会被更新。
+
+### 失败时的状态
+
+- 目标校验失败、用户取消、确认前退出：不修改任何文件。
+- JAR 写入/校验/备份失败：目标 JAR 不会被替换，临时文件清理。
+- JAR 已成功修改，但随后更新 `PCL/Setup.ini` 失败：界面会明确提示 **JAR 已打补丁成功**、给出 `.bak` 路径以及配置更新失败原因，不会误报为整体未修改。本工具不自动回滚已经提交的 JAR。
+
+## 项目结构
+
+```text
+.
+├─ README.md
+├─ TODO.md
+├─ OreUIPatcher.iml
+└─ src/
+   └─ delta/xiaofan/oreuipatcher/
+      ├─ OreUIPatcher.java             主入口、版本信息、语言初始化
+      ├─ lang/                         中英文文案与语言状态
+      ├─ patcher/
+      │  ├─ Interactive.java           交互式向导
+      │  ├─ PatchSource.java           外部资源文件夹加载、过滤与限长
+      │  ├─ JarPatcher.java            JAR 校验、备份、加锁、重写与替换
+      │  └─ PclSetupPatcher.java       PCL/Setup.ini 更新
+      └─ utils/
+         ├─ Parsers.java               是/否、语言代码与命令行解析
+         └─ check/
+            ├─ AlphaChecker.java       路径检查主入口
+            ├─ AlphaCheckResult.java   校验结果（JAR 路径 + 版本目录路径）
+            ├─ AlphaJarChecker.java    Alpha JAR 内容与完整性校验
+            └─ AlphaVersionChecker.java 版本 JSON 与目录校验
+```
+
+已实现但尚未接入主流程的代码、后续计划与低优先级清理项见 [TODO.md](TODO.md)。
+
+## 当前限制
+
+- 只支持从外部材质文件夹加载资源，没有内置补丁资源。
+- 只针对 Minecraft Alpha；Beta、正式版和独立 JAR 不支持。
+- 尚未打包可直接 `java -jar` 运行的发布 JAR，也没有安装程序或图形界面。
+- 主要在 Windows + JDK 8 环境验证；其它平台可能受文件系统、文件锁或原子移动支持影响。
+- 修改后的 Minecraft JAR 仅适合本地个人使用。
+
+## 使用须知
+
+- 请仅对你合法拥有的游戏副本使用本工具，并自行保留备份。
+- 请勿分发修改后的 Minecraft JAR，也不要分发你无权再分发的原版/新版游戏材质、字体、音频等资源。
+- 本工具不内置原版 Minecraft 的 `.class` 文件或游戏资源；补丁使用的资源由你自行准备并注入。
+- 使用非官方启动器、修改游戏文件前请自行确认符合相关许可与规定。
