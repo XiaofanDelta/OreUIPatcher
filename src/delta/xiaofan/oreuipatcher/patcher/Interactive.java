@@ -7,37 +7,35 @@ import java.nio.file.Files;
 import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Locale;
-import java.util.stream.Stream;
 
 import delta.xiaofan.oreuipatcher.OreUIPatcher;
 import delta.xiaofan.oreuipatcher.lang.LangManager;
 import delta.xiaofan.oreuipatcher.utils.Parsers;
+import delta.xiaofan.oreuipatcher.utils.check.AlphaCheckResult;
+import delta.xiaofan.oreuipatcher.utils.check.AlphaChecker;
 
 /**
- * 无参数交互式向导, 询问目标 JAR, 展示示例, 确认后交给补丁核心处理
+ * 无参数交互式向导, 询问目标 JAR 与材质文件夹, 确认后执行补丁
  */
 public final class Interactive {
 	private Interactive() {
 	}
 
 	/**
-	 * 运行交互式向导, 直到用户退出或完成一次确认
+	 * 运行交互式向导, 直到用户退出或完成一次补丁
 	 */
 	public static void runInteractive() {
 		BufferedReader reader = new BufferedReader(new InputStreamReader(System.in));
 
 		System.out.println(OreUIPatcher.versionInformation);
 
-		Path jar = askTargetJar(reader);
-		if (jar == null) {
+		AlphaCheckResult target = askTarget(reader);
+		if (target == null) {
 			System.out.println(LangManager.get("msg.cancel"));
 			return;
 		}
 
-		System.out.println(LangManager.format("msg.target", jar.toString()));
+		System.out.println(LangManager.format("msg.target", target.getJarPath().toString()));
 
 		Boolean showExample = askYesOrNo(reader, "prompt.example");
 		if (showExample == null) {
@@ -48,22 +46,39 @@ public final class Interactive {
 			System.out.println(LangManager.get("example.path"));
 		}
 
+		PatchSource source = askPatchSource(reader);
+		if (source == null) {
+			System.out.println(LangManager.get("msg.cancel"));
+			return;
+		}
+		System.out.println(LangManager.format("msg.patch_source",
+				source.getDirectory().toString(), source.getEntries().size()));
+
 		Boolean confirmed = askYesOrNo(reader, "prompt.confirm");
 		if (confirmed == null || !confirmed) {
 			System.out.println(LangManager.get("msg.cancel"));
 			return;
 		}
 
-		// TODO: 接入 JarPatcher / PatchSource / PclSetupPatcher
-		System.out.println(LangManager.get("msg.not_implemented"));
+		try {
+			JarPatcher.patch(target.getJarPath(), source.getEntries());
+			PclSetupPatcher.patch(target.getVersionPath());
+		} catch (IOException | IllegalArgumentException e) {
+			String message = e.getMessage();
+			System.out.println(LangManager.format("error.patch_failed",
+					message == null ? e.getClass().getSimpleName() : message));
+			return;
+		}
+
+		System.out.println(LangManager.get("msg.done"));
 	}
 
 	/**
-	 * 循环询问目标路径, 直到得到可用的 JAR
+	 * 循环询问目标路径, 直到得到合法的 Minecraft Alpha JAR, 输入 Q 或遇到 EOF 时返回 null
 	 * @param reader 输入读取器
-	 * @return 可用的 JAR 路径, 输入 Q 或遇到 EOF 时返回 null
+	 * @return Alpha 检查结果, 用户退出时返回 null
 	 */
-	private static Path askTargetJar(BufferedReader reader) {
+	private static AlphaCheckResult askTarget(BufferedReader reader) {
 		while (true) {
 			String input = readLine(reader, LangManager.get("prompt.path"));
 			if (input == null) {
@@ -78,19 +93,19 @@ public final class Interactive {
 				return null;
 			}
 
-			Path jar = resolveJar(raw);
-			if (jar != null) {
-				return jar;
+			AlphaCheckResult result = resolveTarget(raw);
+			if (result != null) {
+				return result;
 			}
 		}
 	}
 
 	/**
-	 * 把用户输入解析成 JAR 路径, 失败时打印对应错误
+	 * 把用户输入解析成 Alpha 检查结果, 失败时打印对应错误
 	 * @param raw 去除空白与成对引号后的输入
-	 * @return JAR 路径, 解析失败时返回 null
+	 * @return 检查结果, 解析失败时返回 null
 	 */
-	private static Path resolveJar(String raw) {
+	private static AlphaCheckResult resolveTarget(String raw) {
 		Path path;
 		try {
 			path = Paths.get(raw);
@@ -104,53 +119,81 @@ public final class Interactive {
 			return null;
 		}
 
-		if (Files.isRegularFile(path)) {
-			if (isJar(path)) {
-				return path;
-			}
-			System.out.println(LangManager.format("error.invalid_version", path.toString()));
+		if (!Files.isRegularFile(path) && !Files.isDirectory(path)) {
+			System.out.println(LangManager.format("error.path", path.toString()));
 			return null;
 		}
 
-		if (Files.isDirectory(path)) {
-			Path dirName = path.getFileName();
-			if (dirName != null) {
-				Path nameJar = path.resolve(dirName.toString() + ".jar");
-				if (Files.isRegularFile(nameJar)) {
-					return nameJar;
-				}
-			}
-
-			List<Path> jars = new ArrayList<>();
-			try (Stream<Path> children = Files.list(path)) {
-				children.filter(Files::isRegularFile)
-						.filter(Interactive::isJar)
-						.forEach(jars::add);
-			} catch (IOException e) {
-				System.out.println(LangManager.format("error.path", path.toString()));
-				return null;
-			}
-
-			if (jars.size() == 1) {
-				return jars.get(0);
-			}
+		try {
+			return AlphaChecker.check(path);
+		} catch (IOException e) {
 			System.out.println(LangManager.format("error.invalid_version", path.toString()));
 			return null;
 		}
-
-		System.out.println(LangManager.format("error.path", path.toString()));
-		return null;
 	}
 
 	/**
-	 * 判断路径的文件名是否以 .jar 结尾 (忽略大小写)
-	 * @param path 待判断的路径
-	 * @return 文件名以 .jar 结尾时返回 true, 否则返回 false
+	 * 循环询问材质文件夹路径, 直到加载到非空的补丁资源, 输入 Q 或遇到 EOF 时返回 null
+	 * @param reader 输入读取器
+	 * @return 补丁资源来源, 用户退出时返回 null
 	 */
-	private static boolean isJar(Path path) {
-		Path fileName = path.getFileName();
-		return fileName != null
-				&& fileName.toString().toLowerCase(Locale.ROOT).endsWith(".jar");
+	private static PatchSource askPatchSource(BufferedReader reader) {
+		while (true) {
+			String input = readLine(reader, LangManager.get("prompt.patch"));
+			if (input == null) {
+				return null;
+			}
+
+			String raw = stripQuotes(input);
+			if (raw.isEmpty()) {
+				continue;
+			}
+			if ("q".equalsIgnoreCase(raw)) {
+				return null;
+			}
+
+			PatchSource source = resolvePatchSource(raw);
+			if (source != null) {
+				return source;
+			}
+		}
+	}
+
+	/**
+	 * 把用户输入解析成补丁资源来源, 失败时打印对应错误
+	 * @param raw 去除空白与成对引号后的输入
+	 * @return 补丁资源来源, 解析失败时返回 null
+	 */
+	private static PatchSource resolvePatchSource(String raw) {
+		Path path;
+		try {
+			path = Paths.get(raw);
+		} catch (InvalidPathException e) {
+			System.out.println(LangManager.format("error.path", raw));
+			return null;
+		}
+
+		if (!Files.exists(path)) {
+			System.out.println(LangManager.format("error.not_found", path.toString()));
+			return null;
+		}
+		if (!Files.isDirectory(path)) {
+			System.out.println(LangManager.format("error.patch_dir", path.toString()));
+			return null;
+		}
+
+		try {
+			PatchSource source = PatchSource.loadDirectory(path);
+			if (source.getEntries().isEmpty()) {
+				System.out.println(LangManager.format("error.patch_empty", source.getDirectory().toString()));
+				return null;
+			}
+			return source;
+		} catch (IOException e) {
+			System.out.println(LangManager.format("error.patch_source",
+					path.toString(), String.valueOf(e.getMessage())));
+			return null;
+		}
 	}
 
 	/**

@@ -17,6 +17,9 @@ final class LangEntries {
 		put(LangTypes.EN, "prompt.example", "Should give you some examples (Y/N)? ");
 		put(LangTypes.ZH_CN, "prompt.example", "需要给你些例子吗 (是/否)? ");
 
+		put(LangTypes.EN, "prompt.patch", "Enter/drag resource folder to inject (Q to quit): ");
+		put(LangTypes.ZH_CN, "prompt.patch", "请输入/拖入要注入的材质文件夹路径 (Q 退出): ");
+
 		put(LangTypes.EN, "prompt.lang", "Please specify language (English/中文): ");
 		put(LangTypes.ZH_CN, "prompt.lang", "请手动指定语言 (English/中文): ");
 
@@ -32,8 +35,8 @@ final class LangEntries {
 		put(LangTypes.EN, "msg.target", "Target JAR: %s");
 		put(LangTypes.ZH_CN, "msg.target", "目标 JAR: %s");
 
-		put(LangTypes.EN, "msg.not_implemented", "Patcher core is not connected yet. Nothing has been modified.");
-		put(LangTypes.ZH_CN, "msg.not_implemented", "补丁核心尚未接入，未对任何文件做修改。");
+		put(LangTypes.EN, "msg.patch_source", "Resource folder: %s (%d files)");
+		put(LangTypes.ZH_CN, "msg.patch_source", "材质文件夹: %s (共 %d 个文件)");
 
 		put(LangTypes.EN, "error.invalid_input", "You can only input 1/Y/Yes/T/True or 0/N/No/F/False");
 		put(LangTypes.ZH_CN, "error.invalid_input", "你只可以输入 1/Y/Yes/T/True/是/对 或 0/N/No/F/False/否/错");
@@ -53,6 +56,18 @@ final class LangEntries {
 
 		put(LangTypes.EN, "error.invalid_version", "Invalid version: %s");
 		put(LangTypes.ZH_CN, "error.invalid_version", "版本不正确: %s");
+
+		put(LangTypes.EN, "error.patch_dir", "Not a folder: %s");
+		put(LangTypes.ZH_CN, "error.patch_dir", "不是文件夹: %s");
+
+		put(LangTypes.EN, "error.patch_empty", "No files found in resource folder: %s");
+		put(LangTypes.ZH_CN, "error.patch_empty", "材质文件夹中没有可用文件: %s");
+
+		put(LangTypes.EN, "error.patch_source", "Cannot read resource folder %s: %s");
+		put(LangTypes.ZH_CN, "error.patch_source", "无法读取材质文件夹 %s: %s");
+
+		put(LangTypes.EN, "error.patch_failed", "Patching failed: %s");
+		put(LangTypes.ZH_CN, "error.patch_failed", "打补丁失败: %s");
 	}
 
 	private LangEntries() {
