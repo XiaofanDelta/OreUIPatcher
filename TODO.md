@@ -37,7 +37,5 @@
 
 - [ ] `LangManager.getLanguage()` 暂无生产调用；可考虑用于调试输出或在不需要时删除。
 - [ ] `Parsers.parseArgs` 对未知参数仍静默忽略；可考虑对未知参数给出本地化提示。
-- [ ] `OreUIPatcher.versionInformation` 是 `public static` 可变字段，只靠 `main` 初始化；直接调用 `Interactive.runInteractive()` 时为 `null`。可改为方法或更稳妥的初始化方式。
 - [ ] `AlphaChecker` 的目录输入会先由 `AlphaVersionChecker.isValid` 找一次 JAR，随后 `findJar` 再扫描一次；可让校验器直接返回选中的 JAR，减少重复扫描。
 - [ ] `PclSetupPatcher.patch` 返回的 `boolean` 目前被 `Interactive` 忽略；可考虑提示“PCL 配置原本已正确”或“本次已更新”。
-- [ ] 代码主动抛出的异常已本地化；JDK/操作系统直接抛出的底层文件系统异常仍保留系统消息。如需要完全一致的界面体验，可在 `JarPatcher`、`PclSetupPatcher`、`PatchSource` 的文件操作边界包装成带本地化上下文的异常。

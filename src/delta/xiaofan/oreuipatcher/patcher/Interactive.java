@@ -33,7 +33,7 @@ public final class Interactive {
 	 * @param reader 输入读取器
 	 */
 	public static void runInteractive(BufferedReader reader) {
-		System.out.println(OreUIPatcher.versionInformation);
+		System.out.println(OreUIPatcher.getVersionInformation());
 
 		Boolean showExample = askYesOrNo(reader, "prompt.example");
 		if (showExample == null) {

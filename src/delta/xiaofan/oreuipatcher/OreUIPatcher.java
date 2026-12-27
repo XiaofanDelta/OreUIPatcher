@@ -13,7 +13,9 @@ public class OreUIPatcher {
 	}
 
 	public static final String VERSION = "v1.0.0";
-	public static String versionInformation;
+	public static String getVersionInformation() {
+		return LangManager.get("app.title") + " - " + VERSION;
+	}
 
 	public static void main(String[] args) {
 		ParsedArgs options = Parsers.parseArgs(args);
@@ -44,20 +46,11 @@ public class OreUIPatcher {
 			LangManager.setLanguage(selectedLanguage);
 		}
 
-		refreshVersionInformation();
-
 		if (options.isVersion()) {
-			System.out.println(versionInformation);
+			System.out.println(getVersionInformation());
 			return;
 		}
 
 		Interactive.runInteractive(reader);
-	}
-
-	/**
-	 * 按当前语言重新生成版本信息
-	 */
-	private static void refreshVersionInformation() {
-		versionInformation = LangManager.get("app.title") + " - " + VERSION;
 	}
 }
