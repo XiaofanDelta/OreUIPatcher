@@ -16,6 +16,7 @@ import java.util.Locale;
 import java.util.Map;
 
 import delta.xiaofan.oreuipatcher.lang.LangManager;
+import delta.xiaofan.oreuipatcher.utils.DebugLogger;
 
 /**
  * Minecraft Alpha 版本目录检查器, 校验版本 JSON 与对应的 Alpha JAR
@@ -34,36 +35,73 @@ public final class AlphaVersionChecker {
 			return false;
 		}
 
+		DebugLogger.log("log.ver.start", versionDir.toString());
 		try {
 			if (!Files.isDirectory(versionDir)) {
+				DebugLogger.log("log.ver.notDirectory", versionDir.toString());
+				DebugLogger.log("log.ver.invalid", versionDir.toString());
 				return false;
 			}
 
 			Path dirName = versionDir.getFileName();
 			if (dirName == null) {
+				DebugLogger.log("log.ver.invalid", versionDir.toString());
 				return false;
 			}
 			String versionName = dirName.toString();
 
 			Path jsonFile = versionDir.resolve(versionName + ".json");
 			if (!Files.isRegularFile(jsonFile)) {
+				DebugLogger.log("log.ver.jsonMissing", jsonFile.toString());
+				DebugLogger.log("log.ver.invalid", versionDir.toString());
 				return false;
 			}
 
-			String json = readJson(jsonFile);
-			Object parsed = new JsonParser(json).parseDocument();
+			String json;
+			try {
+				json = readJson(jsonFile);
+			} catch (IOException e) {
+				DebugLogger.log("log.ver.jsonInvalid", jsonFile.toString(), String.valueOf(e.getMessage()));
+				DebugLogger.log("log.ver.invalid", versionDir.toString());
+				return false;
+			}
+			Object parsed;
+			try {
+				parsed = new JsonParser(json).parseDocument();
+			} catch (IllegalArgumentException e) {
+				DebugLogger.log("log.ver.jsonInvalid", jsonFile.toString(), String.valueOf(e.getMessage()));
+				DebugLogger.log("log.ver.invalid", versionDir.toString());
+				return false;
+			}
 			if (!(parsed instanceof Map)) {
+				DebugLogger.log("log.ver.invalid", versionDir.toString());
 				return false;
 			}
 			@SuppressWarnings("unchecked")
 			Map<String, Object> root = (Map<String, Object>) parsed;
 			if (!"old_alpha".equals(root.get("type")) || !versionName.equals(root.get("id"))) {
+				DebugLogger.log("log.ver.metadataMismatch", String.valueOf(root.get("type")),
+						String.valueOf(root.get("id")));
+				DebugLogger.log("log.ver.invalid", versionDir.toString());
 				return false;
 			}
+			DebugLogger.log("log.ver.metadataOk", versionName);
 
 			Path jar = findJar(versionDir, versionName);
-			return jar != null && AlphaJarChecker.isValid(jar);
-		} catch (IOException | SecurityException | IllegalArgumentException e) {
+			if (jar == null) {
+				DebugLogger.log("log.ver.jarMissing", versionDir.toString());
+				DebugLogger.log("log.ver.invalid", versionDir.toString());
+				return false;
+			}
+			DebugLogger.log("log.ver.jarPath", jar.toString());
+			if (!AlphaJarChecker.isValid(jar)) {
+				DebugLogger.log("log.ver.invalid", versionDir.toString());
+				return false;
+			}
+			DebugLogger.log("log.ver.valid", versionDir.toString());
+			return true;
+		} catch (IOException | SecurityException e) {
+			DebugLogger.log("log.ver.invalid", versionDir.toString());
 			return false;
 		}
 	}

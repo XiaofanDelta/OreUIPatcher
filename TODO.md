@@ -35,7 +35,6 @@
 
 以下不影响当前主流程，但属于已知冗余或可维护性问题：
 
-- [ ] `LangManager.getLanguage()` 暂无生产调用；可考虑用于调试输出或在不需要时删除。
 - [ ] `Parsers.parseArgs` 对未知参数仍静默忽略；可考虑对未知参数给出本地化提示。
 - [ ] `AlphaChecker` 的目录输入会先由 `AlphaVersionChecker.isValid` 找一次 JAR，随后 `findJar` 再扫描一次；可让校验器直接返回选中的 JAR，减少重复扫描。
 - [ ] `PclSetupPatcher.patch` 返回的 `boolean` 目前被 `Interactive` 忽略；可考虑提示“PCL 配置原本已正确”或“本次已更新”。

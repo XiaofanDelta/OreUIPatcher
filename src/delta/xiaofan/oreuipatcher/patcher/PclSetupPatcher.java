@@ -14,6 +14,7 @@ import java.nio.file.StandardCopyOption;
 import java.nio.file.StandardOpenOption;
 
 import delta.xiaofan.oreuipatcher.lang.LangManager;
+import delta.xiaofan.oreuipatcher.utils.DebugLogger;
 import delta.xiaofan.oreuipatcher.utils.check.AlphaChecker;
 
 /**
@@ -36,15 +37,20 @@ public final class PclSetupPatcher {
 	 * @throws IOException 目标不是合法的 Minecraft Alpha JAR 或版本目录或读写 Setup.ini 失败时抛出
 	 */
 	public static boolean patch(Path target) throws IOException {
+		DebugLogger.log("log.pcl.start", String.valueOf(target));
 		Path versionDir = AlphaChecker.check(target).getVersionPath();
+		DebugLogger.log("log.pcl.versionDir", versionDir.toString());
 
 		Path pclDir = versionDir.resolve(PCL_DIR_NAME);
 		Path setupFile = pclDir.resolve(SETUP_FILE_NAME);
+		DebugLogger.log("log.pcl.setupPath", setupFile.toString());
 
 		if (!Files.exists(setupFile)) {
+			DebugLogger.log("log.pcl.creatingNew");
 			Files.createDirectories(pclDir);
 			writeAtomically(setupFile,
 					(ADVANCE_ASSETS_LINE + DEFAULT_NEWLINE).getBytes(StandardCharsets.UTF_8));
+			DebugLogger.log("log.pcl.success", setupFile.toString(), true);
 			return true;
 		}
 		if (!Files.isRegularFile(setupFile)) {
@@ -52,9 +58,11 @@ public final class PclSetupPatcher {
 		}
 
 		byte[] bytes = Files.readAllBytes(setupFile);
+		DebugLogger.log("log.pcl.reading", bytes.length);
 		boolean hasBom = hasUtf8Bom(bytes);
 		int offset = hasBom ? 3 : 0;
 		String text = decodeUtf8Strictly(bytes, offset, setupFile);
+		DebugLogger.log("log.pcl.decoded", hasBom);
 
 		StringBuilder updated = new StringBuilder(text.length() + 32);
 		boolean found = false;
@@ -109,6 +117,8 @@ public final class PclSetupPatcher {
 		}
 
 		if (!changed) {
+			DebugLogger.log("log.pcl.alreadyTrue");
+			DebugLogger.log("log.pcl.unchanged", setupFile.toString());
 			return false;
 		}
 
@@ -121,7 +131,9 @@ public final class PclSetupPatcher {
 			System.arraycopy(content, 0, withBom, 3, content.length);
 			content = withBom;
 		}
+		DebugLogger.log("log.pcl.prepared", content.length);
 		writeAtomically(setupFile, content);
+		DebugLogger.log("log.pcl.success", setupFile.toString(), true);
 		return true;
 	}
 
@@ -157,6 +169,7 @@ public final class PclSetupPatcher {
 	 */
 	private static void writeAtomically(Path target, byte[] content) throws IOException {
 		Path tempFile = Files.createTempFile(target.getParent(), target.getFileName().toString() + ".", ".tmp");
+		DebugLogger.log("log.pcl.atomicTemp", tempFile.toString());
 		try {
 			Files.write(tempFile, content, StandardOpenOption.TRUNCATE_EXISTING, StandardOpenOption.WRITE);
 			try (FileChannel channel = FileChannel.open(tempFile, StandardOpenOption.WRITE)) {
@@ -165,8 +178,11 @@ public final class PclSetupPatcher {
 			try {
 				Files.move(tempFile, target,
 						StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
+				DebugLogger.log("log.pcl.atomicPublished", target.toString());
 			} catch (AtomicMoveNotSupportedException e) {
+				DebugLogger.log("log.pcl.atomicFallback");
 				Files.move(tempFile, target, StandardCopyOption.REPLACE_EXISTING);
+				DebugLogger.log("log.pcl.atomicPublished", target.toString());
 			}
 		} finally {
 			try {

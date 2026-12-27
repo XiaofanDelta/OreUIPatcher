@@ -13,6 +13,8 @@ import java.util.zip.CRC32;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 
+import delta.xiaofan.oreuipatcher.utils.DebugLogger;
+
 /**
  * Minecraft Alpha JAR 检查器, 通过客户端主类常量池中的版本标记判断 JAR 是否合法
  */
@@ -32,6 +34,7 @@ public final class AlphaJarChecker {
 	 */
 	public static boolean isValid(Path path) {
 		if (path == null || !Files.isRegularFile(path) || !isJarName(path)) {
+			DebugLogger.log("log.jar.notJarFile", String.valueOf(path));
 			return false;
 		}
 		return isValidArchive(path);
@@ -46,21 +49,38 @@ public final class AlphaJarChecker {
 	 */
 	public static boolean isValidArchive(Path path) {
 		if (path == null || !Files.isRegularFile(path)) {
+			DebugLogger.log("log.jar.notJarFile", String.valueOf(path));
 			return false;
 		}
 
+		DebugLogger.log("log.jar.open", path.toString());
 		try (ZipFile zip = new ZipFile(path.toFile())) {
 			ZipEntry entry = zip.getEntry(MINECRAFT_CLASS);
 			if (entry == null || entry.isDirectory()) {
+				DebugLogger.log("log.jar.mainClassMissing", path.toString());
+				DebugLogger.log("log.jar.archiveFailed", path.toString());
 				return false;
 			}
 
 			byte[] bytes = readEntry(zip, entry);
-			if (bytes == null || !hasAlphaVersionConstant(bytes)) {
+			if (bytes == null) {
+				DebugLogger.log("log.jar.archiveFailed", path.toString());
 				return false;
 			}
-			return canReadAllEntries(zip);
+			if (!hasAlphaVersionConstant(bytes)) {
+				DebugLogger.log("log.jar.titleMissing");
+				DebugLogger.log("log.jar.archiveFailed", path.toString());
+				return false;
+			}
+			if (!canReadAllEntries(zip)) {
+				DebugLogger.log("log.jar.archiveFailed", path.toString());
+				return false;
+			}
+			DebugLogger.log("log.jar.entriesOk", path.toString());
+			DebugLogger.log("log.jar.archiveOk", path.toString());
+			return true;
 		} catch (IOException | SecurityException e) {
+			DebugLogger.log("log.jar.archiveFailed", path.toString());
 			return false;
 		}
 	}
@@ -125,14 +145,17 @@ public final class AlphaJarChecker {
 					entrySize += read;
 					total += read;
 					if (total > MAX_ARCHIVE_UNCOMPRESSED_SIZE) {
+						DebugLogger.log("log.jar.archiveTooLarge", zip.getName());
 						return false;
 					}
 				}
 			}
 			if (entry.getSize() >= 0 && entrySize != entry.getSize()) {
+				DebugLogger.log("log.jar.entryMismatch", entry.getName());
 				return false;
 			}
 			if (entry.getCrc() >= 0 && crc.getValue() != entry.getCrc()) {
+				DebugLogger.log("log.jar.entryMismatch", entry.getName());
 				return false;
 			}
 		}
@@ -159,6 +182,7 @@ public final class AlphaJarChecker {
 					case 1:
 						String value = in.readUTF();
 						if (isAlphaVersionTitle(value)) {
+							DebugLogger.log("log.jar.titleFound", value);
 							return true;
 						}
 						break;

@@ -21,6 +21,7 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import delta.xiaofan.oreuipatcher.lang.LangManager;
+import delta.xiaofan.oreuipatcher.utils.DebugLogger;
 
 /**
  * 补丁资源来源, 目前支持从外部材质文件夹递归加载允许的资源文件
@@ -59,10 +60,13 @@ public final class PatchSource {
 		}
 
 		Path root = directory.toAbsolutePath().normalize();
+		DebugLogger.log("log.source.start", root.toString());
 		if (!Files.exists(root)) {
+			DebugLogger.log("log.source.missing", root.toString());
 			throw new IOException(LangManager.format("error.patch_dir_not_found", root.toString()));
 		}
 		if (!Files.isDirectory(root)) {
+			DebugLogger.log("log.source.notDirectory", root.toString());
 			throw new IOException(LangManager.format("error.patch_path_not_dir", root.toString()));
 		}
 
@@ -74,24 +78,30 @@ public final class PatchSource {
 		} catch (UncheckedIOException e) {
 			throw e.getCause();
 		}
+		DebugLogger.log("log.source.scanSummary", files.size());
 
 		Map<String, byte[]> entries = new LinkedHashMap<>();
 		long totalSize = 0;
 		for (Path file : files) {
 			String name = root.relativize(file).toString().replace('\\', '/');
 			if (!isAllowedEntry(name)) {
+				DebugLogger.log("log.source.skippedFile", name);
 				continue;
 			}
 			if (entries.containsKey(name)) {
+				DebugLogger.log("log.source.duplicate", name);
 				throw new IOException(LangManager.format("error.patch_path_duplicate", name));
 			}
 			byte[] data = readFileLimited(file, name);
 			totalSize += data.length;
 			if (totalSize > MAX_TOTAL_SIZE) {
+				DebugLogger.log("log.source.folderTooLarge", root.toString());
 				throw new IOException(LangManager.format("error.patch_folder_too_large", root.toString()));
 			}
 			entries.put(name, data);
+			DebugLogger.log("log.source.loadedFile", name, data.length);
 		}
+		DebugLogger.log("log.source.ready", root.toString(), entries.size(), totalSize);
 		return new PatchSource(root, entries);
 	}
 
@@ -146,6 +156,7 @@ public final class PatchSource {
 			while ((read = in.read(buffer)) != -1) {
 				total += read;
 				if (total > MAX_FILE_SIZE) {
+					DebugLogger.log("log.source.fileTooLarge", entryName);
 					throw new IOException(LangManager.format("error.patch_file_too_large", entryName));
 				}
 				out.write(buffer, 0, read);

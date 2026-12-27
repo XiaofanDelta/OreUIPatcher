@@ -5,6 +5,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 
 import delta.xiaofan.oreuipatcher.lang.LangManager;
+import delta.xiaofan.oreuipatcher.utils.DebugLogger;
 
 /**
  * Minecraft Alpha 路径检查主入口, 接受 JAR 文件或版本目录并返回检查结果
@@ -26,25 +27,36 @@ public final class AlphaChecker {
 			throw new IllegalArgumentException(LangManager.get("error.input_null"));
 		}
 
+		DebugLogger.log("log.check.start", input.toString());
 		Path path = input.toAbsolutePath().normalize();
+		DebugLogger.log("log.check.normalized", path.toString());
 		if (!Files.exists(path)) {
+			DebugLogger.log("log.check.notFound", path.toString());
 			throw new IOException(LangManager.format("error.input_not_found", path.toString()));
 		}
 
 		if (Files.isRegularFile(path)) {
+			DebugLogger.log("log.check.fileBranch", path.toString());
 			if (!AlphaJarChecker.isValid(path)) {
+				DebugLogger.log("log.check.jarInvalid", path.toString());
 				throw new IOException(LangManager.format("error.invalid_alpha_jar", path.toString()));
 			}
+			DebugLogger.log("log.check.jarValid", path.toString());
 
 			Path parent = path.getParent();
+			DebugLogger.log("log.check.parent", String.valueOf(parent));
 			if (parent == null || !AlphaVersionChecker.isValid(parent)) {
+				DebugLogger.log("log.check.parentInvalid", String.valueOf(parent));
 				throw new IOException(LangManager.format("error.invalid_alpha_version_parent", String.valueOf(parent)));
 			}
+			DebugLogger.log("log.check.success", path.toString(), parent.toString());
 			return new AlphaCheckResult(path, parent);
 		}
 
 		if (Files.isDirectory(path)) {
+			DebugLogger.log("log.check.dirBranch", path.toString());
 			if (!AlphaVersionChecker.isValid(path)) {
+				DebugLogger.log("log.check.dirInvalid", path.toString());
 				throw new IOException(LangManager.format("error.invalid_alpha_version", path.toString()));
 			}
 
@@ -53,9 +65,12 @@ public final class AlphaChecker {
 			if (jar == null) {
 				throw new IOException(LangManager.format("error.alpha_jar_missing_in_version", path.toString()));
 			}
-			return new AlphaCheckResult(jar.toAbsolutePath().normalize(), path);
+			Path normalizedJar = jar.toAbsolutePath().normalize();
+			DebugLogger.log("log.check.success", normalizedJar.toString(), path.toString());
+			return new AlphaCheckResult(normalizedJar, path);
 		}
 
+		DebugLogger.log("log.check.dirInvalid", path.toString());
 		throw new IOException(LangManager.format("error.input_not_jar_or_dir", path.toString()));
 	}
 }

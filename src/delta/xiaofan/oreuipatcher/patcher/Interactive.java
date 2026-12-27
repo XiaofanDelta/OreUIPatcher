@@ -10,6 +10,7 @@ import java.nio.file.Paths;
 
 import delta.xiaofan.oreuipatcher.OreUIPatcher;
 import delta.xiaofan.oreuipatcher.lang.LangManager;
+import delta.xiaofan.oreuipatcher.utils.DebugLogger;
 import delta.xiaofan.oreuipatcher.utils.Parsers;
 import delta.xiaofan.oreuipatcher.utils.check.AlphaCheckResult;
 import delta.xiaofan.oreuipatcher.utils.check.AlphaChecker;
@@ -33,59 +34,87 @@ public final class Interactive {
 	 * @param reader 输入读取器
 	 */
 	public static void runInteractive(BufferedReader reader) {
+		DebugLogger.log("log.wizard.start");
 		System.out.println(OreUIPatcher.getVersionInformation());
 
+		DebugLogger.log("log.wizard.exampleQuestion");
 		Boolean showExample = askYesOrNo(reader, "prompt.example");
 		if (showExample == null) {
+			DebugLogger.log("log.wizard.cancelled");
 			System.out.println(LangManager.get("msg.cancel"));
 			return;
 		}
+		DebugLogger.log("log.wizard.exampleAnswer", showExample);
 		if (showExample) {
+			DebugLogger.log("log.wizard.exampleShown");
 			System.out.println(LangManager.get("example.path"));
+		} else {
+			DebugLogger.log("log.wizard.exampleSkipped");
 		}
 
 		AlphaCheckResult target = askTarget(reader);
 		if (target == null) {
+			DebugLogger.log("log.wizard.cancelled");
 			System.out.println(LangManager.get("msg.cancel"));
 			return;
 		}
 
+		DebugLogger.log("log.wizard.targetSelected", target.getJarPath().toString(),
+				target.getVersionPath().toString());
 		System.out.println(LangManager.format("msg.target", target.getJarPath().toString()));
 
 		PatchSource source = askPatchSource(reader);
 		if (source == null) {
+			DebugLogger.log("log.wizard.cancelled");
 			System.out.println(LangManager.get("msg.cancel"));
 			return;
 		}
+		DebugLogger.log("log.wizard.sourceSelected", source.getDirectory().toString(),
+				source.getEntries().size());
 		System.out.println(LangManager.format("msg.patch_source",
 				source.getDirectory().toString(), source.getEntries().size()));
 
+		DebugLogger.log("log.wizard.confirmQuestion");
 		Boolean confirmed = askYesOrNo(reader, "prompt.confirm");
-		if (confirmed == null || !confirmed) {
+		if (confirmed == null) {
+			DebugLogger.log("log.wizard.cancelled");
+			System.out.println(LangManager.get("msg.cancel"));
+			return;
+		}
+		DebugLogger.log("log.wizard.confirmAnswer", confirmed);
+		if (!confirmed) {
+			DebugLogger.log("log.wizard.cancelled");
 			System.out.println(LangManager.get("msg.cancel"));
 			return;
 		}
 
+		DebugLogger.log("log.wizard.patchStart");
 		boolean modified;
 		try {
 			modified = JarPatcher.patch(target.getJarPath(), source.getEntries());
 		} catch (IOException | IllegalArgumentException e) {
+			DebugLogger.log("log.wizard.patchError", errorMessage(e));
 			System.out.println(LangManager.format("error.patch_failed", errorMessage(e)));
 			return;
 		}
 		if (!modified) {
+			DebugLogger.log("log.wizard.nothingToPatch");
 			System.out.println(LangManager.get("error.nothing_to_patch"));
 			return;
 		}
+		DebugLogger.log("log.wizard.jarDone", target.getJarPath().toString());
 
+		DebugLogger.log("log.wizard.pclStart", target.getVersionPath().toString());
 		try {
 			PclSetupPatcher.patch(target.getVersionPath());
 		} catch (IOException | IllegalArgumentException e) {
+			DebugLogger.log("log.wizard.pclError", errorMessage(e));
 			System.out.println(LangManager.format("error.pcl_failed_after_jar",
 					JarPatcher.getBackupPath(target.getJarPath()).toString(), errorMessage(e)));
 			return;
 		}
 
+		DebugLogger.log("log.wizard.done");
 		System.out.println(LangManager.get("msg.done"));
 	}
 
@@ -95,17 +124,21 @@ public final class Interactive {
 	 * @return 规范化后的语言代码 ("en" / "zh_cn"), 遇到 EOF 或读取失败时返回 null
 	 */
 	public static String promptLanguage(BufferedReader reader) {
+		DebugLogger.log("log.lang.promptStart");
 		while (true) {
 			String input = readLine(reader, LangManager.get("prompt.lang"));
 			if (input == null) {
+				DebugLogger.log("log.lang.promptEof");
 				return null;
 			}
 
+			DebugLogger.log("log.lang.promptInput", input);
 			String raw = stripQuotes(input);
 			String language = Parsers.parseLang(raw);
 			if (language != null) {
 				return language;
 			}
+			DebugLogger.log("log.lang.promptInvalid", raw);
 			System.out.println(LangManager.format("error.invalid_lang", raw));
 		}
 	}
@@ -130,6 +163,7 @@ public final class Interactive {
 				return null;
 			}
 
+			DebugLogger.log("log.wizard.targetRaw", raw);
 			AlphaCheckResult result = resolveTarget(raw);
 			if (result != null) {
 				return result;
@@ -189,6 +223,7 @@ public final class Interactive {
 				return null;
 			}
 
+			DebugLogger.log("log.wizard.sourceRaw", raw);
 			PatchSource source = resolvePatchSource(raw);
 			if (source != null) {
 				return source;
@@ -250,6 +285,7 @@ public final class Interactive {
 			if (answer != null) {
 				return answer;
 			}
+			DebugLogger.log("log.wizard.invalidYesNo", stripQuotes(input));
 			System.out.println(LangManager.get("error.invalid_input"));
 		}
 	}

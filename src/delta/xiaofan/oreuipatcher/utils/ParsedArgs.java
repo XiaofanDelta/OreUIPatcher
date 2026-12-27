@@ -9,14 +9,16 @@ public final class ParsedArgs {
 	private final String language;
 	private final boolean languagePrompt;
 	private final String invalidLanguageValue;
+	private final boolean debugLog;
 
 	ParsedArgs(boolean version, boolean skipLang, String language,
-			boolean languagePrompt, String invalidLanguageValue) {
+			boolean languagePrompt, String invalidLanguageValue, boolean debugLog) {
 		this.version = version;
 		this.skipLang = skipLang;
 		this.language = language;
 		this.languagePrompt = languagePrompt;
 		this.invalidLanguageValue = invalidLanguageValue;
+		this.debugLog = debugLog;
 	}
 
 	/**
@@ -57,5 +59,13 @@ public final class ParsedArgs {
 	 */
 	public String getInvalidLanguageValue() {
 		return invalidLanguageValue;
+	}
+
+	/**
+	 * 是否启用逐步调试日志
+	 * @return 存在 debug-log 参数时返回 true, 否则返回 false
+	 */
+	public boolean isDebugLog() {
+		return debugLog;
 	}
 }
