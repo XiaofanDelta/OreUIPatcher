@@ -29,6 +29,12 @@ final class LangEntries {
 		put(LangTypes.EN, "msg.done", "Done.");
 		put(LangTypes.ZH_CN, "msg.done", "完成.");
 
+		put(LangTypes.EN, "msg.target", "Target JAR: %s");
+		put(LangTypes.ZH_CN, "msg.target", "目标 JAR: %s");
+
+		put(LangTypes.EN, "msg.not_implemented", "Patcher core is not connected yet. Nothing has been modified.");
+		put(LangTypes.ZH_CN, "msg.not_implemented", "补丁核心尚未接入，未对任何文件做修改。");
+
 		put(LangTypes.EN, "error.invalid_input", "You can only input 1/Y/Yes/T/True or 0/N/No/F/False");
 		put(LangTypes.ZH_CN, "error.invalid_input", "你只可以输入 1/Y/Yes/T/True/是/对 或 0/N/No/F/False/否/错");
 
