@@ -8,6 +8,7 @@ import java.util.List;
  * 命令行参数解析结果
  */
 public final class ParsedArgs {
+	private final boolean help;
 	private final boolean version;
 	private final boolean skipLang;
 	private final String language;
@@ -16,9 +17,10 @@ public final class ParsedArgs {
 	private final boolean debugLog;
 	private final List<String> unknownArguments;
 
-	ParsedArgs(boolean version, boolean skipLang, String language,
+	ParsedArgs(boolean help, boolean version, boolean skipLang, String language,
 			boolean languagePrompt, String invalidLanguageValue, boolean debugLog,
 			List<String> unknownArguments) {
+		this.help = help;
 		this.version = version;
 		this.skipLang = skipLang;
 		this.language = language;
@@ -26,6 +28,14 @@ public final class ParsedArgs {
 		this.invalidLanguageValue = invalidLanguageValue;
 		this.debugLog = debugLog;
 		this.unknownArguments = Collections.unmodifiableList(new ArrayList<>(unknownArguments));
+	}
+
+	/**
+	 * 是否请求显示帮助信息
+	 * @return 存在 help/h 参数时返回 true, 否则返回 false
+	 */
+	public boolean isHelp() {
+		return help;
 	}
 
 	/**

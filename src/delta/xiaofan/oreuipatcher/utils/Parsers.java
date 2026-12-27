@@ -53,7 +53,7 @@ public final class Parsers {
 	}
 
 	/**
-	 * 解析命令行参数, 支持 version/ver/v、no-auto-lang/default-lang/skip-lang、debug-log 以及可选值的 lang 参数
+	 * 解析命令行参数, 支持 help/h、version/ver/v、no-auto-lang/default-lang/skip-lang、debug-log 以及可选值的 lang 参数
 	 * <p>
 	 * lang 支持 {@code -lang value}、{@code -lang=value}、{@code --lang value}、{@code --lang=value};
 	 * 值必须是 parseLang 可识别的语言, 不带值或值的下一个参数是另一个选项时表示开局询问语言
@@ -61,6 +61,7 @@ public final class Parsers {
 	 * @return 解析结果, 多次指定 lang 时以最后一次为准
 	 */
 	public static ParsedArgs parseArgs(String[] args) {
+		boolean help = false;
 		boolean version = false;
 		boolean skipLang = false;
 		boolean languagePrompt = false;
@@ -124,6 +125,8 @@ public final class Parsers {
 							invalidLanguageValue = null;
 						}
 					}
+				} else if (equalIgnoreHeadSymbols(in, "help", "h")) {
+					help = true;
 				} else if (equalIgnoreHeadSymbols(in, "version", "ver", "v")) {
 					version = true;
 				} else if (equalIgnoreHeadSymbols(in, "no-auto-lang", "default-lang", "skip-lang")) {
@@ -136,7 +139,7 @@ public final class Parsers {
 			}
 		}
 
-		return new ParsedArgs(version, skipLang, language, languagePrompt, invalidLanguageValue,
+		return new ParsedArgs(help, version, skipLang, language, languagePrompt, invalidLanguageValue,
 				debugLog, unknownArguments);
 	}
 

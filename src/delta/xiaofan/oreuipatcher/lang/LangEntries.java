@@ -11,6 +11,35 @@ final class LangEntries {
 		put(LangTypes.EN, "app.title", "OreUI Patcher");
 		put(LangTypes.ZH_CN, "app.title", "OreUI 补丁器");
 
+		put(LangTypes.EN, "help.text",
+				"Usage: OreUIPatcher [options]\n"
+						+ "With no options, starts the interactive patching wizard.\n\n"
+						+ "Allowed arguments:\n"
+						+ "  -help, --help, -h                 Show this help and exit\n"
+						+ "  -version, --version, -ver, -v     Print version information and exit\n"
+						+ "  -skip-lang, --skip-lang           Skip automatic system language detection\n"
+						+ "  -no-auto-lang, -default-lang      Aliases of -skip-lang\n"
+						+ "  -lang [value], --lang [value]     Set UI language; without a value asks at startup\n"
+						+ "                                    Forms: -lang zh_cn, -lang=zh_cn, --lang=English\n"
+						+ "                                    Values: en, en_us, en-us, English, zh, zh_cn, zh-cn,\n"
+						+ "                                            cn, Chinese, 中, 中文, 简体中文, 汉语\n"
+						+ "  -debug-log, --debug-log           Print localized step-by-step logs to stderr\n\n"
+						+ "Option names may be prefixed with - or --; --help takes priority over other arguments.");
+		put(LangTypes.ZH_CN, "help.text",
+				"用法: OreUIPatcher [选项]\n"
+						+ "不带任何选项时进入交互式补丁向导。\n\n"
+						+ "允许的参数:\n"
+						+ "  -help, --help, -h                 显示本帮助并退出\n"
+						+ "  -version, --version, -ver, -v     输出版本信息并退出\n"
+						+ "  -skip-lang, --skip-lang           跳过系统语言自动检测\n"
+						+ "  -no-auto-lang, -default-lang      -skip-lang 的别名\n"
+						+ "  -lang [值], --lang [值]           指定界面语言；不带值时开局询问\n"
+						+ "                                    写法: -lang zh_cn, -lang=zh_cn, --lang=English\n"
+						+ "                                    可用值: en, en_us, en-us, English, zh, zh_cn, zh-cn,\n"
+						+ "                                            cn, Chinese, 中, 中文, 简体中文, 汉语\n"
+						+ "  -debug-log, --debug-log           向 stderr 输出本地化的逐步调试日志\n\n"
+						+ "选项名开头可以带一个或两个横线；同时传入 --help 时优先显示帮助。");
+
 		put(LangTypes.EN, "prompt.path", "Enter/drag Minecraft jar file or game version path (Q to quit): ");
 		put(LangTypes.ZH_CN, "prompt.path", "请输入/拖入 Minecraft jar 文件或游戏版本路径 (Q 退出): ");
 
@@ -218,6 +247,8 @@ final class LangEntries {
 				"Parsed arguments: version=%s, skipLang=%s, language=%s, languagePrompt=%s, debugLog=%s");
 		put(LangTypes.ZH_CN, "log.cli.parsed",
 				"已解析参数: version=%s, skipLang=%s, language=%s, languagePrompt=%s, debugLog=%s");
+		put(LangTypes.EN, "log.cli.help_requested", "Help requested; printing usage and allowed arguments");
+		put(LangTypes.ZH_CN, "log.cli.help_requested", "请求了帮助，输出用法和允许的参数清单");
 		put(LangTypes.EN, "log.lang.system", "Synchronized language from system: %s");
 		put(LangTypes.ZH_CN, "log.lang.system", "已按系统语言同步: %s");
 		put(LangTypes.EN, "log.lang.explicit", "Applied explicit language: %s");
