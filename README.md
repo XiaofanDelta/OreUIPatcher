@@ -7,7 +7,7 @@ OreUIPatcher 是一个面向旧版 Minecraft **Alpha** 的命令行补丁工具�
 - 首次修改前自动备份，成功后仍会复验产物
 - 中文 / English 界面自动切换
 
-> 当前版本：`v1.0.0`。暂未提供直接下载的成品 JAR，需要从源码运行，见[从源码运行](#从源码运行)。
+> 当前版本：`v1.0.0`。可运行的 `OreUIPatcher.jar` 可从 GitHub Releases 下载，也可以按下方说明从源码运行或自行构建。
 
 ## 功能概览
 
@@ -21,11 +21,38 @@ OreUIPatcher 是一个面向旧版 Minecraft **Alpha** 的命令行补丁工具�
 
 ## 环境要求
 
-- **JDK 8**（使用 JDK 8 编译和运行；更高版本未作为目标环境）
+- **JRE 8 运行 / JDK 8 构建**（使用 JDK 8 编译，建议使用 JDK 8 运行；更高版本未作为目标环境）
 - 当前主要在 **Windows** 上开发和测试
 - 目标版本需要具备完整的 Minecraft Alpha 版本目录结构
 
-## 从源码运行
+## 运行与构建
+
+### 直接运行成品 JAR
+
+从 GitHub Releases 下载 `OreUIPatcher.jar`，或在本地用 IDEA 构建后使用：
+
+```text
+dist\OreUIPatcher\OreUIPatcher.jar
+```
+
+运行：
+
+```powershell
+java -Dfile.encoding=UTF-8 -jar OreUIPatcher.jar
+```
+
+可附加命令行参数，例如：
+
+```powershell
+java -jar OreUIPatcher.jar --help
+java -jar OreUIPatcher.jar --version
+java -jar OreUIPatcher.jar -lang zh_cn
+java -Dfile.encoding=UTF-8 -jar OreUIPatcher.jar -lang zh_cn -debug-log
+```
+
+成品 JAR 只包含编译后的类、`META-INF/MANIFEST.MF`、`LICENSE` 和 `README.md`，不包含源码、测试脚本、Minecraft 游戏文件或材质资源。
+
+### 从源码运行
 
 项目根目录已配置 IntelliJ IDEA 模块，可以直接打开并用 JDK 8 运行主类：
 
@@ -44,6 +71,42 @@ java -Dfile.encoding=UTF-8 -cp out\production\OreUIPatcher delta.xiaofan.oreuipa
 ```
 
 如果中文显示乱码，请确认终端使用 UTF-8（例如先执行 `chcp 65001`），或继续使用英文界面。
+
+### 自行打包可运行 JAR
+
+保持零第三方依赖，在项目根目录用 PowerShell 即可构建：
+
+```powershell
+$ErrorActionPreference = 'Stop'
+$jdk = 'C:\path\to\jdk8'          # 替换为你的 JDK 8 目录
+$javac = Join-Path $jdk 'bin\javac.exe'
+$jarTool = Join-Path $jdk 'bin\jar.exe'
+
+$classes = 'out\package\classes'
+$artifact = 'dist\OreUIPatcher\OreUIPatcher.jar'
+Remove-Item -LiteralPath $classes -Recurse -Force -ErrorAction SilentlyContinue
+New-Item -ItemType Directory -Force $classes,(Split-Path $artifact -Parent) | Out-Null
+
+$sources = (Get-ChildItem -Recurse -File src -Filter *.java).FullName
+& $javac -encoding UTF-8 -Xlint:all -d $classes $sources
+if ($LASTEXITCODE -ne 0) { throw 'javac failed' }
+
+Copy-Item -LiteralPath LICENSE,README.md -Destination $classes
+& $jarTool cfe $artifact delta.xiaofan.oreuipatcher.OreUIPatcher -C $classes .
+if ($LASTEXITCODE -ne 0) { throw 'jar failed' }
+```
+
+也可以在 IntelliJ IDEA 中创建 JAR Artifact：主类选 `delta.xiaofan.oreuipatcher.OreUIPatcher`，输出布局只包含 `OreUIPatcher` 的编译输出（可附带 `LICENSE` 与 `README.md`），输出目录设为 `dist\OreUIPatcher`，然后执行“构建构件/工件”。
+
+构建完成后可用以下命令确认清单和产物：
+
+```powershell
+& $jarTool tf $artifact
+& (Join-Path $jdk 'bin\java.exe') -jar $artifact --version
+& (Join-Path $jdk 'bin\java.exe') -jar $artifact --help
+```
+
+JAR 内 `META-INF/MANIFEST.MF` 应包含 `Main-Class: delta.xiaofan.oreuipatcher.OreUIPatcher`。
 
 ## 使用方法
 
@@ -266,7 +329,7 @@ Alpha JAR 的判定包括：
 
 - 只支持从外部材质文件夹加载资源；不内置 OreUI 或 Minecraft 材质，相关资源由 OreUI 项目单独维护和分发。
 - 只针对 Minecraft Alpha；Beta、正式版和独立 JAR 不支持。
-- 尚未打包可直接 `java -jar` 运行的发布 JAR，也没有安装程序或图形界面。
+- 没有安装程序或图形界面（Swing 图形界面计划在 v2.0 提供）。
 - 主要在 Windows + JDK 8 环境验证；其它平台可能受文件系统、文件锁或原子移动支持影响。
 - 修改后的 Minecraft JAR 仅适合本地个人使用。
 

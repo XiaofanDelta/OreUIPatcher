@@ -4,10 +4,10 @@
 
 ## 功能与发布
 
-- [ ] **打包可运行成品**
-  - 配置 IntelliJ IDEA Artifact 或提供不依赖第三方工具的构建脚本。
-  - 生成可直接 `java -jar OreUIPatcher.jar` 的 JAR，主类 `delta.xiaofan.oreuipatcher.OreUIPatcher`。
-  - 用 JDK 8 在干净目录实测完整交互流程、`--version` 和中英文界面。
+- [ ] **发布 v1.0.0 GitHub Release**
+  - 重新构建 Artifact，确保 JAR 内的 `README.md`、`LICENSE` 与最终发布文档一致。
+  - 上传 `dist/OreUIPatcher/OreUIPatcher.jar` 与许可证文件，可附 SHA-256 校验值。
+  - Release 说明需注明运行需要 JRE 8；OreUI 材质资源由 OreUI 项目另行分发，不随本工具打包。
 - [ ] **真实 PCL 验收**
   - 当前仅验证了 `PCL/Setup.ini` 的格式与写入；尚未在真实 PCL 中用“原本没有 PCL 目录、只生成了 29 字节最小配置”的版本做启动验收。
   - 确认 PCL 接受最小配置并能正常补全其它字段、不覆盖 `VersionAdvanceAssetsV2:True`。
