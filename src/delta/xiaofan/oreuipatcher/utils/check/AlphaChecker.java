@@ -4,6 +4,8 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
+import delta.xiaofan.oreuipatcher.lang.LangManager;
+
 /**
  * Minecraft Alpha 路径检查主入口, 接受 JAR 文件或版本目录并返回检查结果
  */
@@ -21,39 +23,39 @@ public final class AlphaChecker {
 	 */
 	public static AlphaCheckResult check(Path input) throws IOException {
 		if (input == null) {
-			throw new IllegalArgumentException("input must not be null");
+			throw new IllegalArgumentException(LangManager.get("error.input_null"));
 		}
 
 		Path path = input.toAbsolutePath().normalize();
 		if (!Files.exists(path)) {
-			throw new IOException("Input path not found: " + path);
+			throw new IOException(LangManager.format("error.input_not_found", path.toString()));
 		}
 
 		if (Files.isRegularFile(path)) {
 			if (!AlphaJarChecker.isValid(path)) {
-				throw new IOException("Not a valid Minecraft Alpha JAR: " + path);
+				throw new IOException(LangManager.format("error.invalid_alpha_jar", path.toString()));
 			}
 
 			Path parent = path.getParent();
 			if (parent == null || !AlphaVersionChecker.isValid(parent)) {
-				throw new IOException("JAR parent is not a valid Minecraft Alpha version directory: " + parent);
+				throw new IOException(LangManager.format("error.invalid_alpha_version_parent", String.valueOf(parent)));
 			}
 			return new AlphaCheckResult(path, parent);
 		}
 
 		if (Files.isDirectory(path)) {
 			if (!AlphaVersionChecker.isValid(path)) {
-				throw new IOException("Not a valid Minecraft Alpha version directory: " + path);
+				throw new IOException(LangManager.format("error.invalid_alpha_version", path.toString()));
 			}
 
 			Path dirName = path.getFileName();
 			Path jar = dirName == null ? null : AlphaVersionChecker.findJar(path, dirName.toString());
 			if (jar == null) {
-				throw new IOException("Cannot find the Alpha JAR in version directory: " + path);
+				throw new IOException(LangManager.format("error.alpha_jar_missing_in_version", path.toString()));
 			}
 			return new AlphaCheckResult(jar.toAbsolutePath().normalize(), path);
 		}
 
-		throw new IOException("Input is neither a JAR file nor a version directory: " + path);
+		throw new IOException(LangManager.format("error.input_not_jar_or_dir", path.toString()));
 	}
 }

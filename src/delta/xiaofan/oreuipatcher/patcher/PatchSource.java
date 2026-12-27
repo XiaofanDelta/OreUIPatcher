@@ -20,6 +20,8 @@ import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
+import delta.xiaofan.oreuipatcher.lang.LangManager;
+
 /**
  * 补丁资源来源, 目前支持从外部材质文件夹递归加载允许的资源文件
  */
@@ -53,15 +55,15 @@ public final class PatchSource {
 	 */
 	public static PatchSource loadDirectory(Path directory) throws IOException {
 		if (directory == null) {
-			throw new IllegalArgumentException("directory must not be null");
+			throw new IllegalArgumentException(LangManager.get("error.directory_null"));
 		}
 
 		Path root = directory.toAbsolutePath().normalize();
 		if (!Files.exists(root)) {
-			throw new IOException("Patch directory not found: " + root);
+			throw new IOException(LangManager.format("error.patch_dir_not_found", root.toString()));
 		}
 		if (!Files.isDirectory(root)) {
-			throw new IOException("Patch path is not a directory: " + root);
+			throw new IOException(LangManager.format("error.patch_path_not_dir", root.toString()));
 		}
 
 		List<Path> files;
@@ -81,12 +83,12 @@ public final class PatchSource {
 				continue;
 			}
 			if (entries.containsKey(name)) {
-				throw new IOException("Duplicate patch entry path: " + name);
+				throw new IOException(LangManager.format("error.patch_path_duplicate", name));
 			}
 			byte[] data = readFileLimited(file, name);
 			totalSize += data.length;
 			if (totalSize > MAX_TOTAL_SIZE) {
-				throw new IOException("Patch folder is too large: " + root);
+				throw new IOException(LangManager.format("error.patch_folder_too_large", root.toString()));
 			}
 			entries.put(name, data);
 		}
@@ -144,7 +146,7 @@ public final class PatchSource {
 			while ((read = in.read(buffer)) != -1) {
 				total += read;
 				if (total > MAX_FILE_SIZE) {
-					throw new IOException("Patch file is too large: " + entryName);
+					throw new IOException(LangManager.format("error.patch_file_too_large", entryName));
 				}
 				out.write(buffer, 0, read);
 			}

@@ -25,6 +25,7 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 import java.util.zip.ZipOutputStream;
 
+import delta.xiaofan.oreuipatcher.lang.LangManager;
 import delta.xiaofan.oreuipatcher.utils.check.AlphaCheckResult;
 import delta.xiaofan.oreuipatcher.utils.check.AlphaChecker;
 import delta.xiaofan.oreuipatcher.utils.check.AlphaJarChecker;
@@ -54,7 +55,7 @@ public final class JarPatcher {
 	 */
 	public static synchronized boolean patch(Path target, Map<String, byte[]> patchEntries) throws IOException {
 		if (patchEntries == null) {
-			throw new IllegalArgumentException("patchEntries must not be null");
+			throw new IllegalArgumentException(LangManager.get("error.patch_entries_null"));
 		}
 
 		AlphaCheckResult initialCheck = AlphaChecker.check(target);
@@ -77,7 +78,7 @@ public final class JarPatcher {
 					writePatchedJar(jarFile, tempFile, patches);
 					forceFile(tempFile);
 					if (!AlphaJarChecker.isValidArchive(tempFile)) {
-						throw new IOException("Patched JAR failed Alpha validation: " + tempFile);
+						throw new IOException(LangManager.format("error.patched_jar_invalid", tempFile.toString()));
 					}
 
 					Path backupFile = createBackupIfNeeded(jarFile);
@@ -99,7 +100,7 @@ public final class JarPatcher {
 	 */
 	public static Path getBackupPath(Path jarFile) {
 		if (jarFile == null) {
-			throw new IllegalArgumentException("jarFile must not be null");
+			throw new IllegalArgumentException(LangManager.get("error.jar_file_null"));
 		}
 		return jarFile.resolveSibling(jarFile.getFileName().toString() + BACKUP_SUFFIX);
 	}
@@ -115,16 +116,16 @@ public final class JarPatcher {
 			String name = normalizeEntryName(raw.getKey());
 			byte[] data = raw.getValue();
 			if (data == null) {
-				throw new IllegalArgumentException("Patch entry data must not be null: " + raw.getKey());
+				throw new IllegalArgumentException(LangManager.format("error.patch_data_null", raw.getKey()));
 			}
 			if (isSignatureFile(name)) {
 				continue;
 			}
 			if (isProtectedEntry(name)) {
-				throw new IllegalArgumentException("Protected JAR entry cannot be patched: " + name);
+				throw new IllegalArgumentException(LangManager.format("error.patch_entry_protected", name));
 			}
 			if (normalized.containsKey(name)) {
-				throw new IllegalArgumentException("Duplicate patch entry: " + name);
+				throw new IllegalArgumentException(LangManager.format("error.patch_entry_duplicate", name));
 			}
 			normalized.put(name, data);
 		}
@@ -147,21 +148,21 @@ public final class JarPatcher {
 	 */
 	private static String normalizeEntryName(String rawName) {
 		if (rawName == null) {
-			throw new IllegalArgumentException("Patch entry name must not be null");
+			throw new IllegalArgumentException(LangManager.get("error.patch_entry_name_null"));
 		}
 
 		String name = rawName.replace('\\', '/');
 		if (name.isEmpty() || name.startsWith("/") || name.endsWith("/")) {
-			throw new IllegalArgumentException("Invalid patch entry name: " + rawName);
+			throw new IllegalArgumentException(LangManager.format("error.patch_entry_name_invalid", rawName));
 		}
 		if (name.length() >= 2 && name.charAt(1) == ':') {
-			throw new IllegalArgumentException("Invalid patch entry name: " + rawName);
+			throw new IllegalArgumentException(LangManager.format("error.patch_entry_name_invalid", rawName));
 		}
 
 		String[] parts = name.split("/", -1);
 		for (String part : parts) {
 			if (part.isEmpty() || ".".equals(part) || "..".equals(part)) {
-				throw new IllegalArgumentException("Invalid patch entry name: " + rawName);
+				throw new IllegalArgumentException(LangManager.format("error.patch_entry_name_invalid", rawName));
 			}
 		}
 		return name;
@@ -300,7 +301,7 @@ public final class JarPatcher {
 			Files.copy(jarFile, tempBackup, StandardCopyOption.REPLACE_EXISTING);
 			forceFile(tempBackup);
 			if (!AlphaJarChecker.isValidArchive(tempBackup)) {
-				throw new IOException("Backup copy failed Alpha validation: " + tempBackup);
+				throw new IOException(LangManager.format("error.backup_copy_invalid", tempBackup.toString()));
 			}
 			try {
 				Files.move(tempBackup, backupFile, StandardCopyOption.ATOMIC_MOVE);
@@ -326,10 +327,10 @@ public final class JarPatcher {
 	 */
 	private static void validateBackup(Path backupFile) throws IOException {
 		if (!Files.isRegularFile(backupFile, LinkOption.NOFOLLOW_LINKS)) {
-			throw new IOException("Backup path exists but is not a regular file: " + backupFile);
+			throw new IOException(LangManager.format("error.backup_not_regular", backupFile.toString()));
 		}
 		if (!AlphaJarChecker.isValidArchive(backupFile)) {
-			throw new IOException("Existing backup is not a valid Minecraft Alpha JAR: " + backupFile);
+			throw new IOException(LangManager.format("error.backup_invalid_existing", backupFile.toString()));
 		}
 	}
 
@@ -361,11 +362,9 @@ public final class JarPatcher {
 					forceFile(jarFile);
 				} catch (IOException restoreError) {
 					moveError.addSuppressed(restoreError);
-					throw new IOException("Failed to replace JAR and failed to restore previous contents. Backup is available at "
-							+ backupFile, moveError);
+					throw new IOException(LangManager.format("error.replace_failed_restore_failed", backupFile.toString()), moveError);
 				}
-				throw new IOException("Failed to replace JAR; previous contents were restored. Backup is available at "
-						+ backupFile, moveError);
+				throw new IOException(LangManager.format("error.replace_failed_restored", backupFile.toString()), moveError);
 			}
 		} finally {
 			deleteQuietly(rollbackFile);
@@ -381,7 +380,7 @@ public final class JarPatcher {
 	private static Path lockFileFor(Path jarFile) throws IOException {
 		String tempDir = System.getProperty("java.io.tmpdir");
 		if (tempDir == null || tempDir.isEmpty()) {
-			throw new IOException("java.io.tmpdir is not available");
+			throw new IOException(LangManager.get("error.tmpdir_unavailable"));
 		}
 		Path realJar = jarFile.toRealPath();
 		String digest = sha256Hex(realJar.toString());
@@ -406,7 +405,7 @@ public final class JarPatcher {
 			}
 			return new String(hex);
 		} catch (NoSuchAlgorithmException e) {
-			throw new IllegalStateException("SHA-256 is not available", e);
+			throw new IllegalStateException(LangManager.get("error.sha256_unavailable"), e);
 		}
 	}
 

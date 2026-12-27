@@ -13,6 +13,7 @@ import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.nio.file.StandardOpenOption;
 
+import delta.xiaofan.oreuipatcher.lang.LangManager;
 import delta.xiaofan.oreuipatcher.utils.check.AlphaChecker;
 
 /**
@@ -47,7 +48,7 @@ public final class PclSetupPatcher {
 			return true;
 		}
 		if (!Files.isRegularFile(setupFile)) {
-			throw new IOException("Setup.ini is not a regular file: " + setupFile);
+			throw new IOException(LangManager.format("error.setup_not_regular", setupFile.toString()));
 		}
 
 		byte[] bytes = Files.readAllBytes(setupFile);
@@ -140,10 +141,10 @@ public final class PclSetupPatcher {
 		try {
 			text = decoder.decode(ByteBuffer.wrap(bytes, offset, bytes.length - offset)).toString();
 		} catch (CharacterCodingException e) {
-			throw new IOException("Setup.ini is not valid UTF-8: " + setupFile, e);
+			throw new IOException(LangManager.format("error.setup_invalid_utf8", setupFile.toString()), e);
 		}
 		if (text.indexOf('\0') >= 0) {
-			throw new IOException("Setup.ini contains NUL characters and is not supported UTF-8 text: " + setupFile);
+			throw new IOException(LangManager.format("error.setup_contains_nul", setupFile.toString()));
 		}
 		return text;
 	}

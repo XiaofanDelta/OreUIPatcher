@@ -15,6 +15,8 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
+import delta.xiaofan.oreuipatcher.lang.LangManager;
+
 /**
  * Minecraft Alpha 版本目录检查器, 校验版本 JSON 与对应的 Alpha JAR
  */
@@ -81,13 +83,13 @@ public final class AlphaVersionChecker {
 		try {
 			json = decoder.decode(ByteBuffer.wrap(bytes)).toString();
 		} catch (CharacterCodingException e) {
-			throw new IOException("Version JSON is not valid UTF-8: " + jsonFile, e);
+			throw new IOException(LangManager.format("error.version_json_invalid_utf8", jsonFile.toString()), e);
 		}
 		if (!json.isEmpty() && json.charAt(0) == '\uFEFF') {
 			json = json.substring(1);
 		}
 		if (json.indexOf('\0') >= 0) {
-			throw new IOException("Version JSON contains NUL characters: " + jsonFile);
+			throw new IOException(LangManager.format("error.version_json_contains_nul", jsonFile.toString()));
 		}
 		return json;
 	}
@@ -150,7 +152,7 @@ public final class AlphaVersionChecker {
 			Object value = parseValue(0);
 			skipWhitespace();
 			if (pos != text.length()) {
-				throw error("Unexpected trailing content");
+				throw error(LangManager.get("error.json_trailing_content"));
 			}
 			return value;
 		}
@@ -163,11 +165,11 @@ public final class AlphaVersionChecker {
 		 */
 		private Object parseValue(int depth) {
 			if (depth > MAX_DEPTH) {
-				throw error("JSON nesting is too deep");
+				throw error(LangManager.get("error.json_too_deep"));
 			}
 			skipWhitespace();
 			if (pos >= text.length()) {
-				throw error("Unexpected end of JSON");
+				throw error(LangManager.get("error.json_unexpected_end"));
 			}
 
 			char c = text.charAt(pos);
@@ -188,7 +190,7 @@ public final class AlphaVersionChecker {
 					if (c == '-' || (c >= '0' && c <= '9')) {
 						return parseNumber();
 					}
-					throw error("Unexpected character '" + c + "'");
+					throw error(LangManager.format("error.json_unexpected_char", String.valueOf(c)));
 			}
 		}
 
@@ -210,26 +212,26 @@ public final class AlphaVersionChecker {
 			while (true) {
 				skipWhitespace();
 				if (pos >= text.length() || text.charAt(pos) != '"') {
-					throw error("Expected object key");
+					throw error(LangManager.get("error.json_expected_key"));
 				}
 				String key = parseString();
 				skipWhitespace();
 				expect(':');
 				Object value = parseValue(depth + 1);
 				if (map.containsKey(key)) {
-					throw error("Duplicate object key: " + key);
+					throw error(LangManager.format("error.json_duplicate_key", key));
 				}
 				map.put(key, value);
 				skipWhitespace();
 				if (pos >= text.length()) {
-					throw error("Unterminated object");
+					throw error(LangManager.get("error.json_unterminated_object"));
 				}
 				char c = text.charAt(pos++);
 				if (c == '}') {
 					return map;
 				}
 				if (c != ',') {
-					throw error("Expected ',' or '}'");
+					throw error(LangManager.format("error.json_unexpected_separator", "}"));
 				}
 			}
 		}
@@ -253,14 +255,14 @@ public final class AlphaVersionChecker {
 				list.add(parseValue(depth + 1));
 				skipWhitespace();
 				if (pos >= text.length()) {
-					throw error("Unterminated array");
+					throw error(LangManager.get("error.json_unterminated_array"));
 				}
 				char c = text.charAt(pos++);
 				if (c == ']') {
 					return list;
 				}
 				if (c != ',') {
-					throw error("Expected ',' or ']'");
+					throw error(LangManager.format("error.json_unexpected_separator", "]"));
 				}
 			}
 		}
@@ -272,7 +274,7 @@ public final class AlphaVersionChecker {
 		 */
 		private String parseString() {
 			if (pos >= text.length() || text.charAt(pos) != '"') {
-				throw error("Expected string");
+				throw error(LangManager.get("error.json_expected_string"));
 			}
 			pos++;
 			StringBuilder out = new StringBuilder();
@@ -283,7 +285,7 @@ public final class AlphaVersionChecker {
 				}
 				if (c == '\\') {
 					if (pos >= text.length()) {
-						throw error("Unterminated escape sequence");
+						throw error(LangManager.get("error.json_unterminated_escape"));
 					}
 					char escape = text.charAt(pos++);
 					switch (escape) {
@@ -309,28 +311,28 @@ public final class AlphaVersionChecker {
 							break;
 						case 'u':
 							if (pos + 4 > text.length()) {
-								throw error("Incomplete unicode escape");
+								throw error(LangManager.get("error.json_incomplete_unicode_escape"));
 							}
 							int code = 0;
 							for (int i = 0; i < 4; i++) {
 								int digit = hexValue(text.charAt(pos++));
 								if (digit < 0) {
-									throw error("Invalid unicode escape");
+									throw error(LangManager.get("error.json_invalid_unicode_escape"));
 								}
 								code = (code << 4) | digit;
 							}
 							out.append((char) code);
 							break;
 						default:
-							throw error("Invalid escape character");
+							throw error(LangManager.get("error.json_invalid_escape"));
 					}
 				} else if (c < 0x20) {
-					throw error("Unescaped control character in string");
+					throw error(LangManager.get("error.json_control_char"));
 				} else {
 					out.append(c);
 				}
 			}
-			throw error("Unterminated string");
+			throw error(LangManager.get("error.json_unterminated_string"));
 		}
 
 		/**
@@ -344,7 +346,7 @@ public final class AlphaVersionChecker {
 				pos++;
 			}
 			if (pos >= text.length()) {
-				throw error("Invalid number");
+				throw error(LangManager.get("error.json_invalid_number"));
 			}
 			if (text.charAt(pos) == '0') {
 				pos++;
@@ -353,7 +355,7 @@ public final class AlphaVersionChecker {
 					pos++;
 				}
 			} else {
-				throw error("Invalid number");
+				throw error(LangManager.get("error.json_invalid_number"));
 			}
 
 			if (pos < text.length() && text.charAt(pos) == '.') {
@@ -376,7 +378,7 @@ public final class AlphaVersionChecker {
 		 */
 		private void requireDigits() {
 			if (pos >= text.length() || !isDigit(text.charAt(pos))) {
-				throw error("Invalid number");
+				throw error(LangManager.get("error.json_invalid_number"));
 			}
 			while (pos < text.length() && isDigit(text.charAt(pos))) {
 				pos++;
@@ -392,7 +394,7 @@ public final class AlphaVersionChecker {
 		 */
 		private Object parseLiteral(String literal, Object value) {
 			if (!text.startsWith(literal, pos)) {
-				throw error("Invalid literal");
+				throw error(LangManager.get("error.json_invalid_literal"));
 			}
 			pos += literal.length();
 			return value;
@@ -419,7 +421,7 @@ public final class AlphaVersionChecker {
 		 */
 		private void expect(char expected) {
 			if (pos >= text.length() || text.charAt(pos) != expected) {
-				throw error("Expected '" + expected + "'");
+				throw error(LangManager.format("error.json_expected_char", String.valueOf(expected)));
 			}
 			pos++;
 		}
@@ -457,7 +459,7 @@ public final class AlphaVersionChecker {
 		 * @return JSON 语法异常
 		 */
 		private IllegalArgumentException error(String message) {
-			return new IllegalArgumentException(message + " at position " + pos);
+			return new IllegalArgumentException(LangManager.format("error.json_syntax", message, pos));
 		}
 	}
 }
