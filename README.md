@@ -74,34 +74,39 @@ java -Dfile.encoding=UTF-8 -cp out\production\OreUIPatcher delta.xiaofan.oreuipa
 
 ### 自行打包可运行 JAR
 
-保持零第三方依赖，在项目根目录用 PowerShell 即可构建：
+保持零第三方依赖，项目根目录提供 [build.ps1](build.ps1)，在 PowerShell 中执行：
 
 ```powershell
-$ErrorActionPreference = 'Stop'
-$jdk = 'C:\path\to\jdk8'          # 替换为你的 JDK 8 目录
-$javac = Join-Path $jdk 'bin\javac.exe'
-$jarTool = Join-Path $jdk 'bin\jar.exe'
-
-$classes = 'out\package\classes'
-$artifact = 'dist\OreUIPatcher\OreUIPatcher.jar'
-Remove-Item -LiteralPath $classes -Recurse -Force -ErrorAction SilentlyContinue
-New-Item -ItemType Directory -Force $classes,(Split-Path $artifact -Parent) | Out-Null
-
-$sources = (Get-ChildItem -Recurse -File src -Filter *.java).FullName
-& $javac -encoding UTF-8 -Xlint:all -d $classes $sources
-if ($LASTEXITCODE -ne 0) { throw 'javac failed' }
-
-Copy-Item -LiteralPath LICENSE,README.md -Destination $classes
-& $jarTool cfe $artifact delta.xiaofan.oreuipatcher.OreUIPatcher -C $classes .
-if ($LASTEXITCODE -ne 0) { throw 'jar failed' }
+.\build.ps1
 ```
+
+脚本会依次尝试 `JDK_8`、`JDK8_HOME`、`JDK8`、`JAVA_HOME` 和 PATH 中的 `javac`，自动选择可用的 JDK 8；也可以显式指定：
+
+```powershell
+.\build.ps1 -Jdk 'C:\path\to\jdk8'
+```
+
+如果 PowerShell 执行策略阻止脚本，可使用：
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\build.ps1 -Jdk 'C:\path\to\jdk8'
+```
+
+脚本会：
+
+- 用 JDK 8 的 `javac -encoding UTF-8 -Xlint:all` 将全部源码编译到 `out\package\classes`（`out/` 已被忽略）。
+- 把 `LICENSE` 与 `README.md` 复制到 JAR 根部。
+- 用 JDK 8 的 `jar cfe` 生成 `dist\OreUIPatcher\OreUIPatcher.jar`，主类为 `delta.xiaofan.oreuipatcher.OreUIPatcher`。
+- 输出产物路径、大小和 SHA-256。
 
 也可以在 IntelliJ IDEA 中创建 JAR Artifact：主类选 `delta.xiaofan.oreuipatcher.OreUIPatcher`，输出布局只包含 `OreUIPatcher` 的编译输出（可附带 `LICENSE` 与 `README.md`），输出目录设为 `dist\OreUIPatcher`，然后执行“构建构件/工件”。
 
-构建完成后可用以下命令确认清单和产物：
+构建完成后可用以下命令确认清单和产物（`$jdk` 换成实际的 JDK 8 目录）：
 
 ```powershell
-& $jarTool tf $artifact
+$jdk = 'C:\path\to\jdk8'
+$artifact = 'dist\OreUIPatcher\OreUIPatcher.jar'
+& (Join-Path $jdk 'bin\jar.exe') tf $artifact
 & (Join-Path $jdk 'bin\java.exe') -jar $artifact --version
 & (Join-Path $jdk 'bin\java.exe') -jar $artifact --help
 ```
@@ -302,6 +307,7 @@ Alpha JAR 的判定包括：
 ├─ README.md
 ├─ TODO.md
 ├─ LICENSE
+├─ build.ps1
 ├─ OreUIPatcher.iml
 └─ src/
    └─ delta/xiaofan/oreuipatcher/

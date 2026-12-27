@@ -5,7 +5,7 @@
 ## 功能与发布
 
 - [ ] **发布 v1.0.0 GitHub Release**
-  - 重新构建 Artifact，确保 JAR 内的 `README.md`、`LICENSE` 与最终发布文档一致。
+  - 用 IDEA Artifact 或 `.\build.ps1` 重新构建，确保 JAR 内的 `README.md`、`LICENSE` 与最终发布文档一致。
   - 上传 `dist/OreUIPatcher/OreUIPatcher.jar` 与许可证文件，可附 SHA-256 校验值。
   - Release 说明需注明运行需要 JRE 8；OreUI 材质资源由 OreUI 项目另行分发，不随本工具打包。
 - [ ] **真实 PCL 验收**
