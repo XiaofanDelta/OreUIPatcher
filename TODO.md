@@ -5,9 +5,16 @@
 ## 功能与发布
 
 - [ ] **发布 v1.0.0 GitHub Release**
-  - 用 IDEA Artifact 或 `.\build.ps1` 重新构建，确保 JAR 内的 `README.md`、`LICENSE` 与最终发布文档一致。
-  - 上传 `dist/OreUIPatcher/OreUIPatcher.jar` 与许可证文件，可附 SHA-256 校验值。
+  - 当前阶段先只上传 `OreUIPatcher.jar`（用 IDEA Artifact 或 `.\build.ps1` 构建，确保 JAR 内的 `README.md`、`LICENSE` 与最终发布文档一致）。
+  - Release 说明可附 SHA-256 校验值与基本运行说明。
   - Release 说明需注明运行需要 JRE 8；OreUI 材质资源由 OreUI 项目另行分发，不随本工具打包。
+- [ ] **后续完善工具发布压缩包**
+  - 把使用说明、启动脚本与成品一起打成 zip 再发布到本工具 Release。
+  - 计划包含：`HowToUse.txt`/`如何操作.txt`、`OreUIPatcher.jar`、`OreUIPatcher.bat`、`OreUIPatcher.ps1` 等。
+  - `OreUIPatcher.bat` / `OreUIPatcher.ps1` 作为便捷启动器；`OreUIPatcher.jar` 仍是核心可执行文件。
+- [ ] **规划 `-patch` 参数与 OreUI 资源独立发布**
+  - 后续为本工具增加 `-patch <资源文件夹>` 等命令行模式后，可从 OreUI 项目 Release 下载的 `OreUIResource` 文件夹直接指定补丁资源。
+  - `OreUIResource` 文件夹随 OreUI 仓库的 Release 单独打包分发，不放进本工具的 JAR 或 zip。
 - [ ] **真实 PCL 验收**
   - 当前仅验证了 `PCL/Setup.ini` 的格式与写入；尚未在真实 PCL 中用“原本没有 PCL 目录、只生成了 29 字节最小配置”的版本做启动验收。
   - 确认 PCL 接受最小配置并能正常补全其它字段、不覆盖 `VersionAdvanceAssetsV2:True`。
@@ -22,5 +29,5 @@
 
 ## 命令行与交互改进
 
-- [ ] 增加可选命令行模式：`--jar`、`--patch`、`--dry-run` 等。
+- [ ] 增加可选命令行模式：`-patch`/`--patch`、`--jar`、`--dry-run` 等；其中 `-patch` 计划配合 OreUI Release 的 `OreUIResource` 文件夹。
 - [ ] v2.0：Swing 图形界面（作为双击体验入口，核心逻辑仍与 UI 解耦）。
