@@ -41,6 +41,11 @@ final class LangEntries {
 		put(LangTypes.EN, "error.invalid_input", "You can only input 1/Y/Yes/T/True or 0/N/No/F/False");
 		put(LangTypes.ZH_CN, "error.invalid_input", "你只可以输入 1/Y/Yes/T/True/是/对 或 0/N/No/F/False/否/错");
 
+		put(LangTypes.EN, "error.invalid_lang",
+				"Unsupported language: %s (valid values: en, en_us, en-us, English, zh, zh_cn, zh-cn, cn, Chinese, 中, 中文, 简体中文, 汉语)");
+		put(LangTypes.ZH_CN, "error.invalid_lang",
+				"不支持的语言: %s (可用值: en, en_us, en-us, English, zh, zh_cn, zh-cn, cn, Chinese, 中, 中文, 简体中文, 汉语)");
+
 		put(LangTypes.EN, "example.path",
 				"Example: if version folder is D:/.minecraft/versions/alpha1.1.2_01,\n"
 						+ "you can input D:/.minecraft/versions/alpha1.1.2_01 or D:/.minecraft/versions/alpha1.1.2_01/alpha1.1.2_01.jar");

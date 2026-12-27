@@ -25,8 +25,14 @@ public final class Interactive {
 	 * 运行交互式向导, 直到用户退出或完成一次补丁
 	 */
 	public static void runInteractive() {
-		BufferedReader reader = new BufferedReader(new InputStreamReader(System.in));
+		runInteractive(new BufferedReader(new InputStreamReader(System.in)));
+	}
 
+	/**
+	 * 使用指定输入读取器运行交互式向导, 直到用户退出或完成一次补丁
+	 * @param reader 输入读取器
+	 */
+	public static void runInteractive(BufferedReader reader) {
 		System.out.println(OreUIPatcher.versionInformation);
 
 		Boolean showExample = askYesOrNo(reader, "prompt.example");
@@ -81,6 +87,27 @@ public final class Interactive {
 		}
 
 		System.out.println(LangManager.get("msg.done"));
+	}
+
+	/**
+	 * 使用 prompt.lang 在开局询问界面语言, 输入非法时提示并重新询问
+	 * @param reader 输入读取器
+	 * @return 规范化后的语言代码 ("en" / "zh_cn"), 遇到 EOF 或读取失败时返回 null
+	 */
+	public static String promptLanguage(BufferedReader reader) {
+		while (true) {
+			String input = readLine(reader, LangManager.get("prompt.lang"));
+			if (input == null) {
+				return null;
+			}
+
+			String raw = stripQuotes(input);
+			String language = Parsers.parseLang(raw);
+			if (language != null) {
+				return language;
+			}
+			System.out.println(LangManager.format("error.invalid_lang", raw));
+		}
 	}
 
 	/**

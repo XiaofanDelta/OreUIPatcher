@@ -1,9 +1,11 @@
 package delta.xiaofan.oreuipatcher;
 
-import java.util.List;
+import java.io.BufferedReader;
+import java.io.InputStreamReader;
 
 import delta.xiaofan.oreuipatcher.lang.LangManager;
 import delta.xiaofan.oreuipatcher.patcher.Interactive;
+import delta.xiaofan.oreuipatcher.utils.ParsedArgs;
 import delta.xiaofan.oreuipatcher.utils.Parsers;
 
 public class OreUIPatcher {
@@ -14,20 +16,48 @@ public class OreUIPatcher {
 	public static String versionInformation;
 
 	public static void main(String[] args) {
-		List<String> flags = Parsers.parseArgs(args);
+		ParsedArgs options = Parsers.parseArgs(args);
 
-		if (!flags.contains("SKIP_LANG")) {
-			LangManager.syncLanguageFromSystem();
+		if (options.getInvalidLanguageValue() != null) {
+			if (!options.isSkipLang()) {
+				LangManager.syncLanguageFromSystem();
+			}
+			System.err.println(LangManager.format("error.invalid_lang", options.getInvalidLanguageValue()));
+			System.exit(1);
+			return;
 		}
 
-		// 静态初始化早于系统语言同步, 这里按最终语言重新生成版本信息
-		versionInformation = LangManager.get("app.title") + " - " + VERSION;
+		if (!options.isSkipLang()) {
+			LangManager.syncLanguageFromSystem();
+		}
+		if (options.getLanguage() != null) {
+			LangManager.setLanguage(options.getLanguage());
+		}
 
-		if (flags.contains("VERSION")) {
+		BufferedReader reader = new BufferedReader(new InputStreamReader(System.in));
+		if (options.isLanguagePrompt()) {
+			String selectedLanguage = Interactive.promptLanguage(reader);
+			if (selectedLanguage == null) {
+				System.out.println(LangManager.get("msg.cancel"));
+				return;
+			}
+			LangManager.setLanguage(selectedLanguage);
+		}
+
+		refreshVersionInformation();
+
+		if (options.isVersion()) {
 			System.out.println(versionInformation);
 			return;
 		}
 
-		Interactive.runInteractive();
+		Interactive.runInteractive(reader);
+	}
+
+	/**
+	 * 按当前语言重新生成版本信息
+	 */
+	private static void refreshVersionInformation() {
+		versionInformation = LangManager.get("app.title") + " - " + VERSION;
 	}
 }
