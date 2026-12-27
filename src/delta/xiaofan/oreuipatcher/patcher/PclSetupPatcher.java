@@ -39,14 +39,14 @@ public final class PclSetupPatcher {
 	public static boolean patch(Path target) throws IOException {
 		DebugLogger.log("log.pcl.start", String.valueOf(target));
 		Path versionDir = AlphaChecker.check(target).getVersionPath();
-		DebugLogger.log("log.pcl.versionDir", versionDir.toString());
+		DebugLogger.log("log.pcl.version_dir", versionDir.toString());
 
 		Path pclDir = versionDir.resolve(PCL_DIR_NAME);
 		Path setupFile = pclDir.resolve(SETUP_FILE_NAME);
-		DebugLogger.log("log.pcl.setupPath", setupFile.toString());
+		DebugLogger.log("log.pcl.setup_path", setupFile.toString());
 
 		if (!Files.exists(setupFile)) {
-			DebugLogger.log("log.pcl.creatingNew");
+			DebugLogger.log("log.pcl.creating_new");
 			Files.createDirectories(pclDir);
 			writeAtomically(setupFile,
 					(ADVANCE_ASSETS_LINE + DEFAULT_NEWLINE).getBytes(StandardCharsets.UTF_8));
@@ -117,7 +117,7 @@ public final class PclSetupPatcher {
 		}
 
 		if (!changed) {
-			DebugLogger.log("log.pcl.alreadyTrue");
+			DebugLogger.log("log.pcl.already_true");
 			DebugLogger.log("log.pcl.unchanged", setupFile.toString());
 			return false;
 		}
@@ -169,7 +169,7 @@ public final class PclSetupPatcher {
 	 */
 	private static void writeAtomically(Path target, byte[] content) throws IOException {
 		Path tempFile = Files.createTempFile(target.getParent(), target.getFileName().toString() + ".", ".tmp");
-		DebugLogger.log("log.pcl.atomicTemp", tempFile.toString());
+		DebugLogger.log("log.pcl.atomic_temp", tempFile.toString());
 		try {
 			Files.write(tempFile, content, StandardOpenOption.TRUNCATE_EXISTING, StandardOpenOption.WRITE);
 			try (FileChannel channel = FileChannel.open(tempFile, StandardOpenOption.WRITE)) {
@@ -178,11 +178,11 @@ public final class PclSetupPatcher {
 			try {
 				Files.move(tempFile, target,
 						StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
-				DebugLogger.log("log.pcl.atomicPublished", target.toString());
+				DebugLogger.log("log.pcl.atomic_published", target.toString());
 			} catch (AtomicMoveNotSupportedException e) {
-				DebugLogger.log("log.pcl.atomicFallback");
+				DebugLogger.log("log.pcl.atomic_fallback");
 				Files.move(tempFile, target, StandardCopyOption.REPLACE_EXISTING);
-				DebugLogger.log("log.pcl.atomicPublished", target.toString());
+				DebugLogger.log("log.pcl.atomic_published", target.toString());
 			}
 		} finally {
 			try {

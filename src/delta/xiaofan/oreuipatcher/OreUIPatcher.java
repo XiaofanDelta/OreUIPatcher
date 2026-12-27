@@ -43,6 +43,13 @@ public class OreUIPatcher {
 			LangManager.setLanguage(options.getLanguage());
 			DebugLogger.log("log.lang.explicit", LangManager.getLanguage());
 		}
+		if (!options.getUnknownArguments().isEmpty()) {
+			String unknown = String.join(", ", options.getUnknownArguments());
+			DebugLogger.log("log.cli.unknown_arguments", unknown);
+			System.err.println(LangManager.format("error.unknown_arguments", unknown));
+			System.exit(1);
+			return;
+		}
 
 		BufferedReader reader = new BufferedReader(new InputStreamReader(System.in));
 		if (options.isLanguagePrompt()) {
@@ -52,7 +59,7 @@ public class OreUIPatcher {
 				return;
 			}
 			LangManager.setLanguage(selectedLanguage);
-			DebugLogger.log("log.lang.promptSelected", LangManager.getLanguage());
+			DebugLogger.log("log.lang.prompt_selected", LangManager.getLanguage());
 		}
 
 		if (options.isVersion()) {

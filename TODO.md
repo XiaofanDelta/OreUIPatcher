@@ -27,14 +27,6 @@
 ## 命令行与交互改进
 
 - [ ] 增加 `--help`。
-- [ ] 增加可选命令行模式：`--jar`、`--patch`、`--dry-run` 等；目前除 `-lang` 非法值外，未识别参数会被静默忽略。
+- [ ] 增加可选命令行模式：`--jar`、`--patch`、`--dry-run` 等。
 - [ ] 统一 `prompt.example` 等中文提示的标点与英文措辞。
 - [ ] 可选：Swing 图形界面（作为双击体验入口，核心逻辑仍与 UI 解耦）。
-
-## 代码清理
-
-以下不影响当前主流程，但属于已知冗余或可维护性问题：
-
-- [ ] `Parsers.parseArgs` 对未知参数仍静默忽略；可考虑对未知参数给出本地化提示。
-- [ ] `AlphaChecker` 的目录输入会先由 `AlphaVersionChecker.isValid` 找一次 JAR，随后 `findJar` 再扫描一次；可让校验器直接返回选中的 JAR，减少重复扫描。
-- [ ] `PclSetupPatcher.patch` 返回的 `boolean` 目前被 `Interactive` 忽略；可考虑提示“PCL 配置原本已正确”或“本次已更新”。

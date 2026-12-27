@@ -1,5 +1,9 @@
 package delta.xiaofan.oreuipatcher.utils;
 
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
 /**
  * 命令行参数解析结果
  */
@@ -10,15 +14,18 @@ public final class ParsedArgs {
 	private final boolean languagePrompt;
 	private final String invalidLanguageValue;
 	private final boolean debugLog;
+	private final List<String> unknownArguments;
 
 	ParsedArgs(boolean version, boolean skipLang, String language,
-			boolean languagePrompt, String invalidLanguageValue, boolean debugLog) {
+			boolean languagePrompt, String invalidLanguageValue, boolean debugLog,
+			List<String> unknownArguments) {
 		this.version = version;
 		this.skipLang = skipLang;
 		this.language = language;
 		this.languagePrompt = languagePrompt;
 		this.invalidLanguageValue = invalidLanguageValue;
 		this.debugLog = debugLog;
+		this.unknownArguments = Collections.unmodifiableList(new ArrayList<>(unknownArguments));
 	}
 
 	/**
@@ -67,5 +74,13 @@ public final class ParsedArgs {
 	 */
 	public boolean isDebugLog() {
 		return debugLog;
+	}
+
+	/**
+	 * 拿到无法识别的参数列表
+	 * @return 按出现顺序排列的未知参数, 没有时返回空列表
+	 */
+	public List<String> getUnknownArguments() {
+		return unknownArguments;
 	}
 }

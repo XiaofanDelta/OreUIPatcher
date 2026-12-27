@@ -34,7 +34,7 @@ public final class AlphaJarChecker {
 	 */
 	public static boolean isValid(Path path) {
 		if (path == null || !Files.isRegularFile(path) || !isJarName(path)) {
-			DebugLogger.log("log.jar.notJarFile", String.valueOf(path));
+			DebugLogger.log("log.jar.not_jar_file", String.valueOf(path));
 			return false;
 		}
 		return isValidArchive(path);
@@ -49,7 +49,7 @@ public final class AlphaJarChecker {
 	 */
 	public static boolean isValidArchive(Path path) {
 		if (path == null || !Files.isRegularFile(path)) {
-			DebugLogger.log("log.jar.notJarFile", String.valueOf(path));
+			DebugLogger.log("log.jar.not_jar_file", String.valueOf(path));
 			return false;
 		}
 
@@ -57,30 +57,30 @@ public final class AlphaJarChecker {
 		try (ZipFile zip = new ZipFile(path.toFile())) {
 			ZipEntry entry = zip.getEntry(MINECRAFT_CLASS);
 			if (entry == null || entry.isDirectory()) {
-				DebugLogger.log("log.jar.mainClassMissing", path.toString());
-				DebugLogger.log("log.jar.archiveFailed", path.toString());
+				DebugLogger.log("log.jar.main_class_missing", path.toString());
+				DebugLogger.log("log.jar.archive_failed", path.toString());
 				return false;
 			}
 
 			byte[] bytes = readEntry(zip, entry);
 			if (bytes == null) {
-				DebugLogger.log("log.jar.archiveFailed", path.toString());
+				DebugLogger.log("log.jar.archive_failed", path.toString());
 				return false;
 			}
 			if (!hasAlphaVersionConstant(bytes)) {
-				DebugLogger.log("log.jar.titleMissing");
-				DebugLogger.log("log.jar.archiveFailed", path.toString());
+				DebugLogger.log("log.jar.title_missing");
+				DebugLogger.log("log.jar.archive_failed", path.toString());
 				return false;
 			}
 			if (!canReadAllEntries(zip)) {
-				DebugLogger.log("log.jar.archiveFailed", path.toString());
+				DebugLogger.log("log.jar.archive_failed", path.toString());
 				return false;
 			}
-			DebugLogger.log("log.jar.entriesOk", path.toString());
-			DebugLogger.log("log.jar.archiveOk", path.toString());
+			DebugLogger.log("log.jar.entries_ok", path.toString());
+			DebugLogger.log("log.jar.archive_ok", path.toString());
 			return true;
 		} catch (IOException | SecurityException e) {
-			DebugLogger.log("log.jar.archiveFailed", path.toString());
+			DebugLogger.log("log.jar.archive_failed", path.toString());
 			return false;
 		}
 	}
@@ -145,17 +145,17 @@ public final class AlphaJarChecker {
 					entrySize += read;
 					total += read;
 					if (total > MAX_ARCHIVE_UNCOMPRESSED_SIZE) {
-						DebugLogger.log("log.jar.archiveTooLarge", zip.getName());
+						DebugLogger.log("log.jar.archive_too_large", zip.getName());
 						return false;
 					}
 				}
 			}
 			if (entry.getSize() >= 0 && entrySize != entry.getSize()) {
-				DebugLogger.log("log.jar.entryMismatch", entry.getName());
+				DebugLogger.log("log.jar.entry_mismatch", entry.getName());
 				return false;
 			}
 			if (entry.getCrc() >= 0 && crc.getValue() != entry.getCrc()) {
-				DebugLogger.log("log.jar.entryMismatch", entry.getName());
+				DebugLogger.log("log.jar.entry_mismatch", entry.getName());
 				return false;
 			}
 		}
@@ -182,7 +182,7 @@ public final class AlphaJarChecker {
 					case 1:
 						String value = in.readUTF();
 						if (isAlphaVersionTitle(value)) {
-							DebugLogger.log("log.jar.titleFound", value);
+							DebugLogger.log("log.jar.title_found", value);
 							return true;
 						}
 						break;

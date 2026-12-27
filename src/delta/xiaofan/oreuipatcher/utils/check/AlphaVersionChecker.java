@@ -31,78 +31,87 @@ public final class AlphaVersionChecker {
 	 * @return 目录内存在 id 与目录名一致、type 为 old_alpha 的合法版本 JSON 和合法的 Alpha JAR 时返回 true, 否则返回 false
 	 */
 	public static boolean isValid(Path versionDir) {
+		return validateAndGetJar(versionDir) != null;
+	}
+
+	/**
+	 * 校验版本目录, 成功时返回选中的 JAR 路径
+	 * @param versionDir 待检查的版本目录
+	 * @return 校验通过时返回目录内选中的 JAR 路径, 否则返回 null
+	 */
+	static Path validateAndGetJar(Path versionDir) {
 		if (versionDir == null) {
-			return false;
+			return null;
 		}
 
 		DebugLogger.log("log.ver.start", versionDir.toString());
 		try {
 			if (!Files.isDirectory(versionDir)) {
-				DebugLogger.log("log.ver.notDirectory", versionDir.toString());
+				DebugLogger.log("log.ver.not_directory", versionDir.toString());
 				DebugLogger.log("log.ver.invalid", versionDir.toString());
-				return false;
+				return null;
 			}
 
 			Path dirName = versionDir.getFileName();
 			if (dirName == null) {
 				DebugLogger.log("log.ver.invalid", versionDir.toString());
-				return false;
+				return null;
 			}
 			String versionName = dirName.toString();
 
 			Path jsonFile = versionDir.resolve(versionName + ".json");
 			if (!Files.isRegularFile(jsonFile)) {
-				DebugLogger.log("log.ver.jsonMissing", jsonFile.toString());
+				DebugLogger.log("log.ver.json_missing", jsonFile.toString());
 				DebugLogger.log("log.ver.invalid", versionDir.toString());
-				return false;
+				return null;
 			}
 
 			String json;
 			try {
 				json = readJson(jsonFile);
 			} catch (IOException e) {
-				DebugLogger.log("log.ver.jsonInvalid", jsonFile.toString(), String.valueOf(e.getMessage()));
+				DebugLogger.log("log.ver.json_invalid", jsonFile.toString(), String.valueOf(e.getMessage()));
 				DebugLogger.log("log.ver.invalid", versionDir.toString());
-				return false;
+				return null;
 			}
 			Object parsed;
 			try {
 				parsed = new JsonParser(json).parseDocument();
 			} catch (IllegalArgumentException e) {
-				DebugLogger.log("log.ver.jsonInvalid", jsonFile.toString(), String.valueOf(e.getMessage()));
+				DebugLogger.log("log.ver.json_invalid", jsonFile.toString(), String.valueOf(e.getMessage()));
 				DebugLogger.log("log.ver.invalid", versionDir.toString());
-				return false;
+				return null;
 			}
 			if (!(parsed instanceof Map)) {
 				DebugLogger.log("log.ver.invalid", versionDir.toString());
-				return false;
+				return null;
 			}
 			@SuppressWarnings("unchecked")
 			Map<String, Object> root = (Map<String, Object>) parsed;
 			if (!"old_alpha".equals(root.get("type")) || !versionName.equals(root.get("id"))) {
-				DebugLogger.log("log.ver.metadataMismatch", String.valueOf(root.get("type")),
+				DebugLogger.log("log.ver.metadata_mismatch", String.valueOf(root.get("type")),
 						String.valueOf(root.get("id")));
 				DebugLogger.log("log.ver.invalid", versionDir.toString());
-				return false;
+				return null;
 			}
-			DebugLogger.log("log.ver.metadataOk", versionName);
+			DebugLogger.log("log.ver.metadata_ok", versionName);
 
 			Path jar = findJar(versionDir, versionName);
 			if (jar == null) {
-				DebugLogger.log("log.ver.jarMissing", versionDir.toString());
+				DebugLogger.log("log.ver.jar_missing", versionDir.toString());
 				DebugLogger.log("log.ver.invalid", versionDir.toString());
-				return false;
+				return null;
 			}
-			DebugLogger.log("log.ver.jarPath", jar.toString());
+			DebugLogger.log("log.ver.jar_path", jar.toString());
 			if (!AlphaJarChecker.isValid(jar)) {
 				DebugLogger.log("log.ver.invalid", versionDir.toString());
-				return false;
+				return null;
 			}
 			DebugLogger.log("log.ver.valid", versionDir.toString());
-			return true;
+			return jar;
 		} catch (IOException | SecurityException e) {
 			DebugLogger.log("log.ver.invalid", versionDir.toString());
-			return false;
+			return null;
 		}
 	}
 
@@ -139,7 +148,7 @@ public final class AlphaVersionChecker {
 	 * @return 找到的 JAR 路径, 无法唯一确定时返回 null
 	 * @throws IOException 遍历目录失败时抛出
 	 */
-	static Path findJar(Path versionDir, String versionName) throws IOException {
+	private static Path findJar(Path versionDir, String versionName) throws IOException {
 		Path namedJar = versionDir.resolve(versionName + ".jar");
 		if (Files.isRegularFile(namedJar)) {
 			return namedJar;

@@ -66,6 +66,7 @@ Target JAR: C:\Games\.minecraft\versions\a1.1.2_01\a1.1.2_01.jar
 Enter/drag resource folder to inject (Q to quit): "C:\Textures\alpha-new"
 Resource folder: C:\Textures\alpha-new (60 files)
 Start patching? Backup (.bak) will be created (Y/N): y
+PCL configuration updated: VersionAdvanceAssetsV2:True
 Done.
 ```
 
@@ -104,7 +105,7 @@ Done.
 - 同一个参数多次出现时以最后一次为准。
 - 非法的 `-lang` 值会向标准错误输出本地化提示并以退出码 `1` 结束，不会开始交互或修改文件。
 
-目前没有 `--help` 等其它参数；其它未识别参数会被忽略。
+目前没有 `--help` 等其它参数。未识别的参数会作为错误处理：程序向标准错误输出本地化的 `Unknown arguments: ...` / `未知参数: ...` 提示，并以退出码 `1` 结束，不会开始交互或修改文件。显式指定的 `-lang` 会影响该错误提示的语言。
 
 ### 界面语言
 
@@ -124,7 +125,7 @@ Done.
 
 例如显式指定中文后，语言代码为 `zh_cn`，日志文本为中文；语言切换前的启动日志使用当时的语言。日志覆盖：
 
-- 命令行参数解析结果、系统语言同步、显式语言应用、开局语言询问。
+- 命令行参数解析结果、未知参数检测、系统语言同步、显式语言应用、开局语言询问。
 - 交互向导的示例、目标输入、材质文件夹输入、确认、取消、打补丁与失败阶段。
 - 路径检查、Alpha JAR 常量池与全归档 CRC 校验、版本 JSON 解析与元数据匹配。
 - 材质文件夹扫描、逐个资源加载/跳过、大小限制、重复路径。
@@ -222,6 +223,7 @@ Alpha JAR 的判定包括：
 
 - 目标校验失败、用户取消、确认前退出：不修改任何文件。
 - JAR 写入/校验/备份失败：目标 JAR 不会被替换，临时文件清理。
+- JAR 成功修改且 PCL 配置更新成功后，界面会输出本次是新建/更新了 `PCL/Setup.ini`，还是其中已包含规范的 `VersionAdvanceAssetsV2:True` 无需修改，最后输出完成提示。
 - JAR 已成功修改，但随后更新 `PCL/Setup.ini` 失败：界面会明确提示 **JAR 已打补丁成功**、给出 `.bak` 路径以及配置更新失败原因，不会误报为整体未修改。本工具不自动回滚已经提交的 JAR。
 
 ## 项目结构

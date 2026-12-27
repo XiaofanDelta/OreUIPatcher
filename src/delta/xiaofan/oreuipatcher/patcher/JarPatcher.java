@@ -61,38 +61,38 @@ public final class JarPatcher {
 
 		DebugLogger.log("log.patch.start", String.valueOf(target), patchEntries.size());
 		AlphaCheckResult initialCheck = AlphaChecker.check(target);
-		DebugLogger.log("log.patch.initialValidated", initialCheck.getJarPath().toString());
+		DebugLogger.log("log.patch.initial_validated", initialCheck.getJarPath().toString());
 		Map<String, byte[]> patches = normalizePatches(patchEntries);
 		DebugLogger.log("log.patch.normalized", patchEntries.size(), patches.size());
 		if (patches.isEmpty()) {
-			DebugLogger.log("log.patch.nothingToDo");
+			DebugLogger.log("log.patch.nothing_to_do");
 			return false;
 		}
 
 		Path lockFile = lockFileFor(initialCheck.getJarPath());
-		DebugLogger.log("log.patch.lockFile", lockFile.toString());
+		DebugLogger.log("log.patch.lock_file", lockFile.toString());
 		Files.createDirectories(lockFile.getParent());
 		try (FileChannel lockChannel = FileChannel.open(lockFile,
 				StandardOpenOption.CREATE, StandardOpenOption.WRITE)) {
 			FileLock lock = lockChannel.lock();
-			DebugLogger.log("log.patch.lockAcquired", lockFile.toString());
+			DebugLogger.log("log.patch.lock_acquired", lockFile.toString());
 			try {
 				AlphaCheckResult checkResult = AlphaChecker.check(initialCheck.getJarPath());
 				Path jarFile = checkResult.getJarPath();
 				DebugLogger.log("log.patch.recheck", jarFile.toString(), checkResult.getVersionPath().toString());
 				Path parent = jarFile.getParent();
 				Path tempFile = Files.createTempFile(parent, jarFile.getFileName().toString() + ".", ".tmp");
-				DebugLogger.log("log.patch.tempCreated", tempFile.toString());
+				DebugLogger.log("log.patch.temp_created", tempFile.toString());
 				try {
 					writePatchedJar(jarFile, tempFile, patches);
-					DebugLogger.log("log.patch.tempWritten", tempFile.toString());
+					DebugLogger.log("log.patch.temp_written", tempFile.toString());
 					forceFile(tempFile);
-					DebugLogger.log("log.patch.tempForced");
+					DebugLogger.log("log.patch.temp_forced");
 					if (!AlphaJarChecker.isValidArchive(tempFile)) {
-						DebugLogger.log("log.patch.outputInvalid", tempFile.toString());
+						DebugLogger.log("log.patch.output_invalid", tempFile.toString());
 						throw new IOException(LangManager.format("error.patched_jar_invalid", tempFile.toString()));
 					}
-					DebugLogger.log("log.patch.outputValid");
+					DebugLogger.log("log.patch.output_valid");
 
 					Path backupFile = createBackupIfNeeded(jarFile);
 					moveReplacing(tempFile, jarFile, backupFile);
@@ -103,7 +103,7 @@ public final class JarPatcher {
 				}
 			} finally {
 				lock.release();
-				DebugLogger.log("log.patch.lockReleased");
+				DebugLogger.log("log.patch.lock_released");
 			}
 		}
 	}
@@ -213,7 +213,7 @@ public final class JarPatcher {
 				ZipEntry entry = entries.nextElement();
 				String name = entry.getName();
 				if (isSignatureFile(name)) {
-					DebugLogger.log("log.patch.skippedSignature", name);
+					DebugLogger.log("log.patch.skipped_signature", name);
 					continue;
 				}
 
@@ -223,7 +223,7 @@ public final class JarPatcher {
 						continue;
 					}
 					writeBytesEntry(out, name, replacement, entry.getTime());
-					DebugLogger.log("log.patch.replacedEntry", name, replacement.length);
+					DebugLogger.log("log.patch.replaced_entry", name, replacement.length);
 				} else {
 					copyEntry(zip, out, entry);
 				}
@@ -232,7 +232,7 @@ public final class JarPatcher {
 			for (String name : remaining) {
 				byte[] data = patches.get(name);
 				writeBytesEntry(out, name, data, -1);
-				DebugLogger.log("log.patch.addedEntry", name, data.length);
+				DebugLogger.log("log.patch.added_entry", name, data.length);
 			}
 		}
 	}
@@ -311,19 +311,19 @@ public final class JarPatcher {
 	private static Path createBackupIfNeeded(Path jarFile) throws IOException {
 		Path backupFile = getBackupPath(jarFile);
 		if (Files.exists(backupFile, LinkOption.NOFOLLOW_LINKS)) {
-			DebugLogger.log("log.patch.backupExists", backupFile.toString());
+			DebugLogger.log("log.patch.backup_exists", backupFile.toString());
 			validateBackup(backupFile);
 			return backupFile;
 		}
 
-		DebugLogger.log("log.patch.backupCreating", backupFile.toString());
+		DebugLogger.log("log.patch.backup_creating", backupFile.toString());
 		Path tempBackup = Files.createTempFile(jarFile.getParent(), backupFile.getFileName().toString() + ".", ".tmp");
-		DebugLogger.log("log.patch.backupTemp", tempBackup.toString());
+		DebugLogger.log("log.patch.backup_temp", tempBackup.toString());
 		try {
 			Files.copy(jarFile, tempBackup, StandardCopyOption.REPLACE_EXISTING);
 			forceFile(tempBackup);
 			if (!AlphaJarChecker.isValidArchive(tempBackup)) {
-				DebugLogger.log("log.patch.backupInvalid", tempBackup.toString());
+				DebugLogger.log("log.patch.backup_invalid", tempBackup.toString());
 				throw new IOException(LangManager.format("error.backup_copy_invalid", tempBackup.toString()));
 			}
 			try {
@@ -340,7 +340,7 @@ public final class JarPatcher {
 		} finally {
 			deleteQuietly(tempBackup);
 		}
-		DebugLogger.log("log.patch.backupReady", backupFile.toString());
+		DebugLogger.log("log.patch.backup_ready", backupFile.toString());
 		return backupFile;
 	}
 
@@ -351,14 +351,14 @@ public final class JarPatcher {
 	 */
 	private static void validateBackup(Path backupFile) throws IOException {
 		if (!Files.isRegularFile(backupFile, LinkOption.NOFOLLOW_LINKS)) {
-			DebugLogger.log("log.patch.backupInvalid", backupFile.toString());
+			DebugLogger.log("log.patch.backup_invalid", backupFile.toString());
 			throw new IOException(LangManager.format("error.backup_not_regular", backupFile.toString()));
 		}
 		if (!AlphaJarChecker.isValidArchive(backupFile)) {
-			DebugLogger.log("log.patch.backupInvalid", backupFile.toString());
+			DebugLogger.log("log.patch.backup_invalid", backupFile.toString());
 			throw new IOException(LangManager.format("error.backup_invalid_existing", backupFile.toString()));
 		}
-		DebugLogger.log("log.patch.backupValid", backupFile.toString());
+		DebugLogger.log("log.patch.backup_valid", backupFile.toString());
 	}
 
 	/**
@@ -369,33 +369,33 @@ public final class JarPatcher {
 	 * @throws IOException 替换失败时抛出
 	 */
 	private static void moveReplacing(Path tempFile, Path jarFile, Path backupFile) throws IOException {
-		DebugLogger.log("log.patch.moveAtomic", tempFile.toString(), jarFile.toString());
+		DebugLogger.log("log.patch.move_atomic", tempFile.toString(), jarFile.toString());
 		try {
 			Files.move(tempFile, jarFile,
 					StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
-			DebugLogger.log("log.patch.moveSuccess", jarFile.toString());
+			DebugLogger.log("log.patch.move_success", jarFile.toString());
 			return;
 		} catch (AtomicMoveNotSupportedException e) {
 			// 降级为普通替换前先保留当前 JAR 的完整副本, 失败时用于恢复
-			DebugLogger.log("log.patch.moveFallback");
+			DebugLogger.log("log.patch.move_fallback");
 		}
 
 		Path rollbackFile = Files.createTempFile(jarFile.getParent(), jarFile.getFileName().toString() + ".", ".rollback.tmp");
 		try {
 			Files.copy(jarFile, rollbackFile, StandardCopyOption.REPLACE_EXISTING);
 			forceFile(rollbackFile);
-			DebugLogger.log("log.patch.rollbackReady", rollbackFile.toString());
+			DebugLogger.log("log.patch.rollback_ready", rollbackFile.toString());
 			try {
 				Files.move(tempFile, jarFile, StandardCopyOption.REPLACE_EXISTING);
-				DebugLogger.log("log.patch.moveSuccess", jarFile.toString());
+				DebugLogger.log("log.patch.move_success", jarFile.toString());
 			} catch (IOException moveError) {
 				try {
 					Files.copy(rollbackFile, jarFile, StandardCopyOption.REPLACE_EXISTING);
 					forceFile(jarFile);
-					DebugLogger.log("log.patch.moveFailedRestored");
+					DebugLogger.log("log.patch.move_failed_restored");
 				} catch (IOException restoreError) {
 					moveError.addSuppressed(restoreError);
-					DebugLogger.log("log.patch.moveFailedRestoreFailed", String.valueOf(restoreError.getMessage()));
+					DebugLogger.log("log.patch.move_failed_restore_failed", String.valueOf(restoreError.getMessage()));
 					throw new IOException(LangManager.format("error.replace_failed_restore_failed", backupFile.toString()), moveError);
 				}
 				throw new IOException(LangManager.format("error.replace_failed_restored", backupFile.toString()), moveError);

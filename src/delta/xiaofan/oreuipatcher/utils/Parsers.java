@@ -1,5 +1,8 @@
 package delta.xiaofan.oreuipatcher.utils;
 
+import java.util.ArrayList;
+import java.util.List;
+
 public final class Parsers {
 	/**
 	 * 接受 1/Y/Yes/T/True/是/对 (-> true)
@@ -64,6 +67,7 @@ public final class Parsers {
 		String language = null;
 		String invalidLanguageValue = null;
 		boolean debugLog = false;
+		List<String> unknownArguments = new ArrayList<>();
 
 		if (args != null) {
 			for (int i = 0; i < args.length; i++) {
@@ -126,11 +130,14 @@ public final class Parsers {
 					skipLang = true;
 				} else if (equalIgnoreHeadSymbols(in, "debug-log")) {
 					debugLog = true;
+				} else {
+					unknownArguments.add(in);
 				}
 			}
 		}
 
-		return new ParsedArgs(version, skipLang, language, languagePrompt, invalidLanguageValue, debugLog);
+		return new ParsedArgs(version, skipLang, language, languagePrompt, invalidLanguageValue,
+				debugLog, unknownArguments);
 	}
 
 	/**

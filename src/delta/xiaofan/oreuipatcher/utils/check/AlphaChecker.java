@@ -31,22 +31,22 @@ public final class AlphaChecker {
 		Path path = input.toAbsolutePath().normalize();
 		DebugLogger.log("log.check.normalized", path.toString());
 		if (!Files.exists(path)) {
-			DebugLogger.log("log.check.notFound", path.toString());
+			DebugLogger.log("log.check.not_found", path.toString());
 			throw new IOException(LangManager.format("error.input_not_found", path.toString()));
 		}
 
 		if (Files.isRegularFile(path)) {
-			DebugLogger.log("log.check.fileBranch", path.toString());
+			DebugLogger.log("log.check.file_branch", path.toString());
 			if (!AlphaJarChecker.isValid(path)) {
-				DebugLogger.log("log.check.jarInvalid", path.toString());
+				DebugLogger.log("log.check.jar_invalid", path.toString());
 				throw new IOException(LangManager.format("error.invalid_alpha_jar", path.toString()));
 			}
-			DebugLogger.log("log.check.jarValid", path.toString());
+			DebugLogger.log("log.check.jar_valid", path.toString());
 
 			Path parent = path.getParent();
 			DebugLogger.log("log.check.parent", String.valueOf(parent));
 			if (parent == null || !AlphaVersionChecker.isValid(parent)) {
-				DebugLogger.log("log.check.parentInvalid", String.valueOf(parent));
+				DebugLogger.log("log.check.parent_invalid", String.valueOf(parent));
 				throw new IOException(LangManager.format("error.invalid_alpha_version_parent", String.valueOf(parent)));
 			}
 			DebugLogger.log("log.check.success", path.toString(), parent.toString());
@@ -54,23 +54,18 @@ public final class AlphaChecker {
 		}
 
 		if (Files.isDirectory(path)) {
-			DebugLogger.log("log.check.dirBranch", path.toString());
-			if (!AlphaVersionChecker.isValid(path)) {
-				DebugLogger.log("log.check.dirInvalid", path.toString());
-				throw new IOException(LangManager.format("error.invalid_alpha_version", path.toString()));
-			}
-
-			Path dirName = path.getFileName();
-			Path jar = dirName == null ? null : AlphaVersionChecker.findJar(path, dirName.toString());
+			DebugLogger.log("log.check.dir_branch", path.toString());
+			Path jar = AlphaVersionChecker.validateAndGetJar(path);
 			if (jar == null) {
-				throw new IOException(LangManager.format("error.alpha_jar_missing_in_version", path.toString()));
+				DebugLogger.log("log.check.dir_invalid", path.toString());
+				throw new IOException(LangManager.format("error.invalid_alpha_version", path.toString()));
 			}
 			Path normalizedJar = jar.toAbsolutePath().normalize();
 			DebugLogger.log("log.check.success", normalizedJar.toString(), path.toString());
 			return new AlphaCheckResult(normalizedJar, path);
 		}
 
-		DebugLogger.log("log.check.dirInvalid", path.toString());
+		DebugLogger.log("log.check.dir_invalid", path.toString());
 		throw new IOException(LangManager.format("error.input_not_jar_or_dir", path.toString()));
 	}
 }

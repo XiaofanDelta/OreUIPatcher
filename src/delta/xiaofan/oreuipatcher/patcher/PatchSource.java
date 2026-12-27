@@ -66,7 +66,7 @@ public final class PatchSource {
 			throw new IOException(LangManager.format("error.patch_dir_not_found", root.toString()));
 		}
 		if (!Files.isDirectory(root)) {
-			DebugLogger.log("log.source.notDirectory", root.toString());
+			DebugLogger.log("log.source.not_directory", root.toString());
 			throw new IOException(LangManager.format("error.patch_path_not_dir", root.toString()));
 		}
 
@@ -78,14 +78,14 @@ public final class PatchSource {
 		} catch (UncheckedIOException e) {
 			throw e.getCause();
 		}
-		DebugLogger.log("log.source.scanSummary", files.size());
+		DebugLogger.log("log.source.scan_summary", files.size());
 
 		Map<String, byte[]> entries = new LinkedHashMap<>();
 		long totalSize = 0;
 		for (Path file : files) {
 			String name = root.relativize(file).toString().replace('\\', '/');
 			if (!isAllowedEntry(name)) {
-				DebugLogger.log("log.source.skippedFile", name);
+				DebugLogger.log("log.source.skipped_file", name);
 				continue;
 			}
 			if (entries.containsKey(name)) {
@@ -95,11 +95,11 @@ public final class PatchSource {
 			byte[] data = readFileLimited(file, name);
 			totalSize += data.length;
 			if (totalSize > MAX_TOTAL_SIZE) {
-				DebugLogger.log("log.source.folderTooLarge", root.toString());
+				DebugLogger.log("log.source.folder_too_large", root.toString());
 				throw new IOException(LangManager.format("error.patch_folder_too_large", root.toString()));
 			}
 			entries.put(name, data);
-			DebugLogger.log("log.source.loadedFile", name, data.length);
+			DebugLogger.log("log.source.loaded_file", name, data.length);
 		}
 		DebugLogger.log("log.source.ready", root.toString(), entries.size(), totalSize);
 		return new PatchSource(root, entries);
@@ -156,7 +156,7 @@ public final class PatchSource {
 			while ((read = in.read(buffer)) != -1) {
 				total += read;
 				if (total > MAX_FILE_SIZE) {
-					DebugLogger.log("log.source.fileTooLarge", entryName);
+					DebugLogger.log("log.source.file_too_large", entryName);
 					throw new IOException(LangManager.format("error.patch_file_too_large", entryName));
 				}
 				out.write(buffer, 0, read);
