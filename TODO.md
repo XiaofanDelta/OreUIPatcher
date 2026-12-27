@@ -41,4 +41,3 @@
 - [ ] `AlphaChecker` 的目录输入会先由 `AlphaVersionChecker.isValid` 找一次 JAR，随后 `findJar` 再扫描一次；可让校验器直接返回选中的 JAR，减少重复扫描。
 - [ ] `PclSetupPatcher.patch` 返回的 `boolean` 目前被 `Interactive` 忽略；可考虑提示“PCL 配置原本已正确”或“本次已更新”。
 - [ ] 代码主动抛出的异常已本地化；JDK/操作系统直接抛出的底层文件系统异常仍保留系统消息。如需要完全一致的界面体验，可在 `JarPatcher`、`PclSetupPatcher`、`PatchSource` 的文件操作边界包装成带本地化上下文的异常。
-- [ ] 仓库尚未声明开源许可证，如计划公开分发需补充 `LICENSE`。

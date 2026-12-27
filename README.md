@@ -208,6 +208,7 @@ Alpha JAR 的判定包括：
 .
 ├─ README.md
 ├─ TODO.md
+├─ LICENSE
 ├─ OreUIPatcher.iml
 └─ src/
    └─ delta/xiaofan/oreuipatcher/
@@ -244,3 +245,9 @@ Alpha JAR 的判定包括：
 - 请勿分发修改后的 Minecraft JAR，也不要分发你无权再分发的原版/新版游戏材质、字体、音频等资源。
 - 本工具不内置原版 Minecraft 的 `.class` 文件或游戏资源；补丁使用的资源由你自行准备并注入。
 - 使用非官方启动器、修改游戏文件前请自行确认符合相关许可与规定。
+
+## 许可证
+
+本项目采用 [GNU Affero General Public License v3.0](LICENSE)（AGPL-3.0）许可，完整条款见项目根目录的 `LICENSE` 文件。
+
+该许可仅适用于 OreUIPatcher 工具本身的源码与发布物；Minecraft 游戏本体、客户端类文件及游戏资源不包含在本项目中，也不受本项目的许可证授权。
