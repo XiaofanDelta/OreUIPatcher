@@ -1,0 +1,10 @@
+<component name="ArtifactManager">
+  <artifact type="jar" name="OreUIPatcher">
+    <output-path>$PROJECT_DIR$/dist/OreUIPatcher</output-path>
+    <root id="archive" name="OreUIPatcher.jar">
+      <element id="module-output" name="OreUIPatcher" />
+      <element id="file-copy" path="$PROJECT_DIR$/LICENSE" />
+      <element id="file-copy" path="$PROJECT_DIR$/README.md" />
+    </root>
+  </artifact>
+</component>

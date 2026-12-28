@@ -4,4 +4,5 @@ out/
 dist/
 .vscode/
 *.iml
-.idea/
+.idea/*
+!.idea/artifacts/
