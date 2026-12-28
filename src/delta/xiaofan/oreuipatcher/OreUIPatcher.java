@@ -14,7 +14,7 @@ public class OreUIPatcher {
 	private OreUIPatcher() {
 	}
 
-	public static final String VERSION = "v1.0.0";
+	public static final String VERSION = "v1.0.1";
 
 	public static String getVersionInformation() {
 		return LangManager.get("app.title") + " - " + VERSION;

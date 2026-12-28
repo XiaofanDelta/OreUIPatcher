@@ -7,7 +7,7 @@ OreUIPatcher 是一个面向旧版 Minecraft **Alpha** 的命令行补丁工具�
 - 首次修改前自动备份，成功后仍会复验产物
 - 中文 / English 界面自动切换
 
-> 当前版本：`v1.0.0`。可运行的 `OreUIPatcher.jar` 可从 GitHub Releases 下载；项目根目录的 `pack.ps1` 也可生成包含启动器与说明的发布 zip。也可以按下方说明从源码运行或自行构建。
+> 当前版本：`v1.0.1`。可运行的 `OreUIPatcher.jar` 和包含启动器与说明的 `OreUIPatcher-v<版本>.zip` 可从 GitHub Releases 下载；也可以按下方说明从源码运行或自行构建。
 
 ## 功能概览
 
@@ -130,10 +130,10 @@ JAR 内 `META-INF/MANIFEST.MF` 应包含 `Main-Class: delta.xiaofan.oreuipatcher
 .\pack.ps1 -Jdk 'C:\path\to\jdk8'
 ```
 
-当前 `VERSION = "v1.0.0"`，因此产物为：
+当前 `VERSION = "v1.0.1"`，因此产物为：
 
 ```text
-dist\OreUIPatcher-v1.0.0.zip
+dist\OreUIPatcher-v1.0.1.zip
 ├─ OreUIPatcher.jar
 ├─ HowToUse.txt
 ├─ 如何操作.txt
@@ -159,7 +159,7 @@ dist\OreUIPatcher-v1.0.0.zip
 示例（路径仅为示意）：
 
 ```text
-OreUI Patcher - v1.0.0
+OreUI Patcher - v1.0.1
 Would you like to see some path examples? (Y/N): n
 Enter or drag a Minecraft JAR file or version folder path (Q to quit): "C:\Games\.minecraft\versions\a1.1.2_01"
 Target JAR: C:\Games\.minecraft\versions\a1.1.2_01\a1.1.2_01.jar
