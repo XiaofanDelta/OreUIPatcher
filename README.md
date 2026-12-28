@@ -7,7 +7,7 @@ OreUIPatcher 是一个面向旧版 Minecraft **Alpha** 的命令行补丁工具�
 - 首次修改前自动备份，成功后仍会复验产物
 - 中文 / English 界面自动切换
 
-> 当前版本：`v1.0.0`。可运行的 `OreUIPatcher.jar` 可从 GitHub Releases 下载，也可以按下方说明从源码运行或自行构建。
+> 当前版本：`v1.0.0`。可运行的 `OreUIPatcher.jar` 可从 GitHub Releases 下载；项目根目录的 `pack.ps1` 也可生成包含启动器与说明的发布 zip。也可以按下方说明从源码运行或自行构建。
 
 ## 功能概览
 
@@ -51,6 +51,13 @@ java -Dfile.encoding=UTF-8 -jar OreUIPatcher.jar -lang zh_cn -debug-log
 ```
 
 成品 JAR 只包含编译后的类、`META-INF/MANIFEST.MF`、`LICENSE` 和 `README.md`，不包含源码、测试脚本、Minecraft 游戏文件或材质资源。
+
+如果下载的是完整的发布 zip（`OreUIPatcher-v<版本>.zip`），解压后保持文件在同一目录：
+
+- 双击 `OreUIPatcher.bat`（Windows 便捷启动器）。
+- 或在 PowerShell 中运行 `.\OreUIPatcher.ps1`。
+
+两个启动器都会自动调用同目录下的 `OreUIPatcher.jar` 并把参数原样传入，例如 `.\OreUIPatcher.bat -lang zh_cn`。
 
 ### 从源码运行
 
@@ -112,6 +119,31 @@ $artifact = 'dist\OreUIPatcher\OreUIPatcher.jar'
 ```
 
 JAR 内 `META-INF/MANIFEST.MF` 应包含 `Main-Class: delta.xiaofan.oreuipatcher.OreUIPatcher`。
+
+### 打包发布 zip
+
+项目根目录提供 [pack.ps1](pack.ps1)。它会先自动运行 `build.ps1`，再读取 `delta.xiaofan.oreuipatcher.OreUIPatcher` 中的 `VERSION` 常量，把新构建的 `OreUIPatcher.jar` 与 `pack/` 下的说明、启动器一起打包为 `dist\OreUIPatcher-<version>.zip`：
+
+```powershell
+.\pack.ps1
+# 或显式指定 JDK 8
+.\pack.ps1 -Jdk 'C:\path\to\jdk8'
+```
+
+当前 `VERSION = "v1.0.0"`，因此产物为：
+
+```text
+dist\OreUIPatcher-v1.0.0.zip
+├─ OreUIPatcher.jar
+├─ HowToUse.txt
+├─ 如何操作.txt
+├─ OreUIPatcher.bat
+└─ OreUIPatcher.ps1
+```
+
+- `OreUIPatcher.bat` / `OreUIPatcher.ps1` 是便捷启动器：自动寻找同目录的 `OreUIPatcher.jar`，以 `-Dfile.encoding=UTF-8` 启动 Java，并转发所有参数；缺少 Java 或 JAR 时会给出提示。
+- `pack/` 下的启动器与说明文件由 Git 正常跟踪，不被打包脚本修改。
+- 脚本会输出 zip 的路径、大小、SHA-256 与包含的文件列表。
 
 ## 使用方法
 
@@ -308,6 +340,12 @@ Alpha JAR 的判定包括：
 ├─ TODO.md
 ├─ LICENSE
 ├─ build.ps1
+├─ pack.ps1
+├─ pack/
+│  ├─ HowToUse.txt                    英文使用说明
+│  ├─ 如何操作.txt                     中文使用说明
+│  ├─ OreUIPatcher.bat                Windows 启动器
+│  └─ OreUIPatcher.ps1                PowerShell 启动器
 ├─ OreUIPatcher.iml
 └─ src/
    └─ delta/xiaofan/oreuipatcher/

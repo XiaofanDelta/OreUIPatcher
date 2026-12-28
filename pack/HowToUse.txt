@@ -1,0 +1,205 @@
+OreUIPatcher - Quick Start
+==========================
+
+OreUIPatcher is a command-line tool for patching old Minecraft Alpha versions.
+It loads resource files from a folder you choose, replaces or adds them inside
+the version JAR, and updates PCL/Setup.ini for PCL users.
+
+Patch resources are NOT included in this package. Prepare an external resource
+folder such as the OreUIResource folder from the OreUI project (see its alpha
+branch or GitHub Release for availability and licensing).
+
+
+1. Package contents
+-------------------
+
+  OreUIPatcher.jar       Core program (can also be run directly with Java)
+  OreUIPatcher.bat       Convenience launcher for Windows
+  OreUIPatcher.ps1       Convenience launcher for PowerShell
+  HowToUse.txt           This English guide
+  如何操作.txt            Chinese guide
+
+
+2. Requirements
+---------------
+
+  - Windows (tested on Windows with Java 8)
+  - Java 8 runtime (JRE 8 or JDK 8) available as the "java" command in PATH
+  - A valid Minecraft Alpha version (for example a1.1.2_01) or its version JAR
+  - A folder containing the resource files you want to inject
+
+Check Java from a terminal:
+
+  java -version
+
+If it reports an error, install Java 8 and add its bin folder to PATH, or run
+the JAR with the full path to java.exe.
+
+
+3. Quick start
+--------------
+
+  1. Extract the whole ZIP to a writable folder. Keep the launchers and the
+     JAR together.
+  2. Close Minecraft and your launcher (for example PCL). Back up the version
+     folder if you want an extra safety copy.
+  3. Double-click OreUIPatcher.bat.
+     Alternatively, open PowerShell in this folder and run:
+         .\OreUIPatcher.ps1
+  4. The program asks whether you want to see path examples.
+     Answer Y/Yes/是 or N/No/否.
+  5. Enter or drag the target JAR or the Minecraft version folder, then press
+     Enter. Paths wrapped in double quotes from drag-and-drop are accepted.
+     Type Q to quit.
+  6. Enter or drag the external resource folder, then press Enter.
+     The program validates the folder and shows how many files were loaded.
+     Type Q to quit.
+  7. Review the displayed target JAR and resource folder, then confirm with
+     Y/Yes/是. Answering N/No/否 cancels without changing any file.
+  8. When finished, the program prints "Done." (or "完成。").
+
+
+4. Running from a terminal
+--------------------------
+
+  Command Prompt:
+      OreUIPatcher.bat
+
+  PowerShell:
+      .\OreUIPatcher.ps1
+
+  Directly with Java:
+      java -Dfile.encoding=UTF-8 -jar OreUIPatcher.jar
+
+  All launchers pass command-line arguments through to the JAR. Examples:
+      OreUIPatcher.bat --help
+      OreUIPatcher.bat -lang zh_cn
+      OreUIPatcher.bat -lang en -debug-log
+      .\OreUIPatcher.ps1 --version
+      java -jar OreUIPatcher.jar --help
+
+  If PowerShell blocks the .ps1 script because of its execution policy, use
+  OreUIPatcher.bat instead, or run:
+      powershell -NoProfile -ExecutionPolicy Bypass -File .\OreUIPatcher.ps1
+
+
+5. Command-line options
+-----------------------
+
+  -help, --help, -h
+      Show usage and the complete list of allowed arguments, then exit.
+
+  -version, --version, -ver, -v
+      Print the version and exit.
+
+  -lang [value], --lang [value]
+      Set the interface language. Without a value the program asks at startup.
+      Accepted values include: en, en_us, en-us, English,
+      zh, zh_cn, zh-cn, cn, Chinese, 中, 中文, 简体中文, 汉语.
+      Both "-lang zh_cn" and "-lang=zh_cn" / "--lang=zh_cn" are supported.
+
+  -skip-lang, --skip-lang, -no-auto-lang, -default-lang
+      Skip automatic system language detection and keep the default English UI.
+
+  -debug-log, --debug-log
+      Print detailed step-by-step debug logs to stderr (useful for bug reports).
+      Normal prompts and results stay on stdout.
+
+  Invalid arguments print a localized error and the allowed argument list, then
+  exit with code 1. If -help is also present, help is shown and exit code is 0.
+
+
+6. Target requirements
+----------------------
+
+The target must be a valid Minecraft Alpha version:
+
+  - A JAR input must be a readable Alpha JAR whose parent directory is a valid
+    Alpha version folder.
+  - A directory input must contain <folder name>.json and the matching JAR
+    (prefer <folder name>.jar, or the only .jar in the folder).
+  - The JSON must be valid UTF-8 JSON with root "type": "old_alpha" and "id"
+    equal to the folder name.
+
+Ordinary folders, Beta/release versions, corrupt JARs and standalone Alpha JARs
+outside a valid version folder are rejected. Nothing is changed when the target
+is rejected or when you cancel.
+
+
+7. Resource folder rules
+------------------------
+
+  - Relative paths in the folder become JAR entry paths. For example:
+        terrain.png          -> terrain.png
+        gui/crafting.png     -> gui/crafting.png
+        title/splashes.txt   -> title/splashes.txt
+  - Existing JAR entries are replaced in place; new entries are appended.
+  - Only these file types are loaded (case-insensitive):
+        png, jpg, jpeg, gif, bmp, tga, webp, txt, json, mcmeta,
+        lang, properties, fnt, ttf, otf, woff, woff2, ogg, wav
+  - Ignored: hidden files/folders, Thumbs.db, desktop.ini, *.bak, *.tmp, *~,
+    ~$*, symbolic links, unsupported extensions, and top-level txt/json/mcmeta
+    files (files of those types inside subfolders are still loaded).
+  - Limits: 16 MB per file and 64 MB total uncompressed content.
+  - A folder with no usable files is rejected and you are asked again.
+
+
+8. What gets changed
+--------------------
+
+  - The target JAR is rewritten with the selected resources. Old signature
+    entries under META-INF (*.SF, *.RSA, *.DSA) are removed. The protected
+    entries net/minecraft/client/Minecraft.class and META-INF/MANIFEST.MF
+    cannot be patched.
+  - Before the first actual modification, the original JAR is copied to the
+    same folder as "<jar name>.bak". An already existing backup is validated
+    and never overwritten. If it is not a valid Alpha JAR, patching stops.
+  - The patched JAR is written to a temporary file, flushed, validated again,
+    and then moved into place (preferring an atomic move).
+  - PCL/Setup.ini is created or updated with VersionAdvanceAssetsV2:True.
+    Other configuration lines, line endings and a UTF-8 BOM are preserved.
+    Existing invalid UTF-8/NUL content is rejected rather than converted.
+  - If the JAR was modified successfully but updating PCL/Setup.ini fails, the
+    program explicitly reports partial success and shows the .bak path. It does
+    not automatically roll back the JAR.
+
+
+9. Troubleshooting
+------------------
+
+  "java" is not recognized / cannot open JAR
+      Install Java 8 and make sure the java command is in PATH. You can also run:
+      "C:\path\to\jre8\bin\java.exe" -Dfile.encoding=UTF-8 -jar OreUIPatcher.jar
+
+  Chinese text is garbled
+      Use OreUIPatcher.bat, or run "chcp 65001" in the terminal, or use
+      -lang en. Keeping -Dfile.encoding=UTF-8 is recommended.
+
+  The .ps1 launcher is blocked
+      Use OreUIPatcher.bat, or run it with -ExecutionPolicy Bypass as shown above.
+
+  "Invalid version" / "Not a valid Minecraft Alpha JAR"
+      Make sure this is a complete Minecraft Alpha version folder/JAR and that
+      the JSON id matches the folder name. Use -debug-log to see details.
+
+  Need more details
+      Run with -debug-log. Logs go to stderr and include JAR/version validation,
+      resource loading, backup handling and PCL configuration steps.
+
+  Restore the original JAR
+      Close Minecraft/PCL, then copy "<jar name>.bak" over the patched JAR
+      (keep a copy of the .bak). You may also remove the VersionAdvanceAssetsV2
+      line from PCL/Setup.ini if desired.
+
+
+10. Notes
+---------
+
+  - Only Minecraft Alpha is supported. Modified Minecraft JARs are for personal
+    use; do not redistribute patched JARs or resources you do not have rights to.
+  - OreUIPatcher does not include Minecraft classes, textures or OreUI assets.
+  - OreUI resources are maintained and distributed separately by the OreUI
+    project. Check its repository/releases for the current resource package and
+    its license.
+  - OreUIPatcher itself is licensed under AGPL-3.0; see LICENSE in the project
+    repository: https://github.com/XiaofanDelta/OreUIPatcher
